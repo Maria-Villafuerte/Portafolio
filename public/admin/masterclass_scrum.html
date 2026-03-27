@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Masterclass — Scrum</title>
+<style>
+  :root {
+    --azul: #1a73e8;
+    --verde: #34a853;
+    --naranja: #fa7b17;
+    --rojo: #ea4335;
+    --morado: #7c4dff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    scroll-behavior: smooth;
+  }
+
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    overflow-y: auto; z-index: 100; padding: 20px 0;
+  }
+  #sidebar h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #8b949e; padding: 0 20px 12px;
+    border-bottom: 1px solid #30363d; margin-bottom: 8px;
+  }
+  #sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; color: #8b949e; text-decoration: none;
+    font-size: 13.5px; transition: all 0.15s; border-left: 3px solid transparent;
+  }
+  #sidebar a:hover, #sidebar a.active {
+    background: #1f2937; color: #e6edf3; border-left-color: #1a73e8;
+  }
+  #sidebar a .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  #main { margin-left: 260px; padding: 48px 56px; max-width: 1100px; }
+
+  section { margin-bottom: 80px; scroll-margin-top: 24px; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .icon-blue { background: #0d2137; color: #58a6ff; }
+  .icon-green { background: #0d2116; color: #3fb950; }
+  .icon-orange { background: #1f1200; color: #f0883e; }
+  .icon-purple { background: #130d23; color: #bc8cff; }
+  .icon-red { background: #2d1117; color: #ff7b72; }
+  .icon-yellow { background: #1f1700; color: #e3b341; }
+  .icon-cyan { background: #051d1d; color: #39d353; }
+
+  h1.page-title {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #58a6ff, #3fb950);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .page-subtitle { color: #8b949e; font-size: 16px; margin-bottom: 40px; }
+
+  h2.sec-title { font-size: 22px; font-weight: 700; color: #e6edf3; }
+  h3 { font-size: 17px; font-weight: 600; color: #cdd9e5; margin: 24px 0 10px; }
+  p { line-height: 1.75; color: #cdd9e5; margin-bottom: 14px; font-size: 15px; }
+
+  .card {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 12px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; color: #58a6ff;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-blue { background: #0d2137; color: #58a6ff; border: 1px solid #1f6feb; }
+  .badge-green { background: #0d2116; color: #3fb950; border: 1px solid #238636; }
+  .badge-orange { background: #1f1200; color: #f0883e; border: 1px solid #9e6a03; }
+  .badge-purple { background: #130d23; color: #bc8cff; border: 1px solid #6e40c9; }
+  .badge-red { background: #2d1117; color: #ff7b72; border: 1px solid #b62324; }
+
+  ul, ol { margin: 10px 0 16px 22px; line-height: 1.8; color: #cdd9e5; font-size: 15px; }
+
+  .alert {
+    border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+    font-size: 14px; line-height: 1.7;
+  }
+  .alert-info { background: #0d2137; border-left: 4px solid #58a6ff; color: #a5d6ff; }
+  .alert-warn { background: #1f1700; border-left: 4px solid #e3b341; color: #e3b341; }
+  .alert-success { background: #0d2116; border-left: 4px solid #3fb950; color: #7ee787; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th {
+    background: #1f2937; color: #58a6ff; text-align: left;
+    padding: 10px 14px; font-weight: 600; border-bottom: 2px solid #30363d;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid #21262d; color: #cdd9e5; }
+  tr:hover td { background: #161b22; }
+
+  .pipeline {
+    display: flex; align-items: center; gap: 0; margin: 24px 0; flex-wrap: wrap;
+  }
+  .pipeline-step {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 14px 20px; text-align: center; font-size: 13px; min-width: 130px;
+  }
+  .pipeline-step strong { display: block; color: #58a6ff; margin-bottom: 4px; font-size: 14px; }
+  .pipeline-arrow { font-size: 22px; color: #8b949e; padding: 0 6px; }
+
+  .timeline {
+    position: relative; padding-left: 30px; margin: 20px 0;
+  }
+  .timeline::before {
+    content: ''; position: absolute; left: 10px; top: 0; bottom: 0;
+    width: 3px; background: #30363d; border-radius: 2px;
+  }
+  .timeline-item {
+    position: relative; margin-bottom: 24px; padding-left: 20px;
+  }
+  .timeline-item::before {
+    content: ''; position: absolute; left: -24px; top: 6px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #58a6ff; border: 2px solid #0d1117;
+  }
+  .timeline-item h4 { color: #58a6ff; font-size: 15px; margin-bottom: 4px; }
+  .timeline-item p { margin-bottom: 0; font-size: 14px; }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h2>Masterclass Scrum</h2>
+  <a href="#intro"><span class="icon">1</span> Que es Scrum</a>
+  <a href="#pilares"><span class="icon">2</span> Pilares y Valores</a>
+  <a href="#roles"><span class="icon">3</span> Roles (Accountabilities)</a>
+  <a href="#artefactos"><span class="icon">4</span> Artefactos</a>
+  <a href="#eventos"><span class="icon">5</span> Eventos (Ceremonias)</a>
+  <a href="#sprint"><span class="icon">6</span> Anatomia del Sprint</a>
+  <a href="#estimacion"><span class="icon">7</span> Estimacion</a>
+  <a href="#metricas"><span class="icon">8</span> Metricas</a>
+  <a href="#antipatrones"><span class="icon">9</span> Anti-patrones</a>
+  <a href="#escalado"><span class="icon">10</span> Scrum a Escala</a>
+  <a href="#caso"><span class="icon">11</span> Caso Practico</a>
+  <a href="#resumen"><span class="icon">12</span> Resumen Final</a>
+</nav>
+
+<div id="main">
+
+<h1 class="page-title">Scrum</h1>
+<p class="page-subtitle">Masterclass completa: desde los fundamentos hasta la implementacion real. El framework agil mas utilizado en el mundo para gestionar proyectos complejos.</p>
+
+<!-- ═══════════════ 1. QUE ES SCRUM ═══════════════ -->
+<section id="intro">
+  <div class="section-header">
+    <div class="section-icon icon-blue">1</div>
+    <h2 class="sec-title">Que es Scrum?</h2>
+  </div>
+
+  <p><strong>Scrum</strong> es un framework ligero que ayuda a personas, equipos y organizaciones a generar valor a traves de soluciones adaptativas para problemas complejos. No es una metodologia (no prescribe pasos exactos), es un <strong>marco de trabajo</strong> que establece roles, eventos, artefactos y reglas que los unen.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Origen</div>
+      <ul>
+        <li>Creado por <strong>Ken Schwaber</strong> y <strong>Jeff Sutherland</strong> en 1995</li>
+        <li>Inspirado en el paper "The New New Product Development Game" (Takeuchi & Nonaka, 1986)</li>
+        <li>La Scrum Guide es el documento oficial (ultima version: 2020)</li>
+        <li>El nombre viene del rugby: el equipo avanza junto, como en un scrum</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Scrum en numeros</div>
+      <ul>
+        <li>~70% de equipos agiles usan Scrum o un hibrido basado en Scrum</li>
+        <li>Equipos de 3-9 personas (ideal: 5-7)</li>
+        <li>Sprints de 1-4 semanas (mas comun: 2 semanas)</li>
+        <li>Definido en solo 13 paginas (Scrum Guide 2020)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Concepto clave:</strong> Scrum se basa en el <strong>empirismo</strong> (tomar decisiones basadas en lo observado) y el <strong>pensamiento lean</strong> (reducir desperdicio, enfocarse en lo esencial). El conocimiento viene de la experiencia, no de la prediccion.
+  </div>
+
+  <h3>Scrum vs Cascada (Waterfall)</h3>
+  <table>
+    <tr><th>Aspecto</th><th>Cascada</th><th>Scrum</th></tr>
+    <tr><td>Enfoque</td><td>Predictivo: planificar todo al inicio</td><td>Adaptativo: planificar, ejecutar, inspeccionar, adaptar</td></tr>
+    <tr><td>Entregas</td><td>Una entrega al final</td><td>Incremento funcional cada Sprint</td></tr>
+    <tr><td>Cambios</td><td>Costosos y resistidos</td><td>Bienvenidos y esperados</td></tr>
+    <tr><td>Feedback</td><td>Al final del proyecto</td><td>Cada 1-4 semanas</td></tr>
+    <tr><td>Riesgo</td><td>Se descubre tarde</td><td>Se descubre temprano</td></tr>
+    <tr><td>Documentacion</td><td>Exhaustiva</td><td>Suficiente (just enough)</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════ 2. PILARES Y VALORES ═══════════════ -->
+<section id="pilares">
+  <div class="section-header">
+    <div class="section-icon icon-green">2</div>
+    <h2 class="sec-title">Los 3 Pilares y 5 Valores</h2>
+  </div>
+
+  <h3>Los 3 Pilares del Empirismo</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Transparencia</div>
+      <p>El proceso y el trabajo deben ser visibles para quienes realizan el trabajo y quienes lo reciben. Decisiones importantes se basan en el estado <strong>percibido</strong> de los artefactos; si son opacos, las decisiones seran malas.</p>
+      <p><span class="badge badge-blue">Ejemplo:</span> El Product Backlog es visible para todos. El Sprint Backlog muestra el progreso real.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Inspeccion</div>
+      <p>Los artefactos y el progreso deben <strong>inspeccionarse frecuentemente</strong> para detectar variaciones no deseadas. La inspeccion sin adaptacion es inutil.</p>
+      <p><span class="badge badge-green">Ejemplo:</span> El Daily Scrum inspecciona progreso diario. El Sprint Review inspecciona el incremento.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Adaptacion</div>
+      <p>Si algun aspecto del proceso se desvia fuera de los limites aceptables, el proceso o el material debe <strong>ajustarse lo antes posible</strong>.</p>
+      <p><span class="badge badge-orange">Ejemplo:</span> La Retrospectiva genera acciones de mejora. Se re-prioriza el backlog segun feedback.</p>
+    </div>
+  </div>
+
+  <h3>Los 5 Valores de Scrum</h3>
+  <div class="card">
+    <table>
+      <tr><th>Valor</th><th>Significado Practico</th></tr>
+      <tr><td><strong>Compromiso (Commitment)</strong></td><td>El equipo se compromete a lograr los objetivos del Sprint y a apoyarse mutuamente. No es compromiso con un alcance fijo, sino con el Sprint Goal.</td></tr>
+      <tr><td><strong>Foco (Focus)</strong></td><td>El trabajo principal del equipo es el Sprint. Eliminar distracciones, decir NO a lo que no es del Sprint.</td></tr>
+      <tr><td><strong>Apertura (Openness)</strong></td><td>Ser transparente sobre el trabajo y los desafios. Reconocer problemas sin miedo.</td></tr>
+      <tr><td><strong>Respeto (Respect)</strong></td><td>Respetar que cada miembro es capaz e independiente. Confiar en las decisiones del equipo.</td></tr>
+      <tr><td><strong>Coraje (Courage)</strong></td><td>Tener el coraje de hacer lo correcto, de trabajar en problemas dificiles, de decir "no esta listo".</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Sin valores, Scrum es solo ceremonia.</strong> Puedes seguir todos los eventos y artefactos al pie de la letra, pero si el equipo no vive estos valores, Scrum no funcionara. Es como tener un gimnasio en casa pero nunca hacer ejercicio.
+  </div>
+</section>
+
+<!-- ═══════════════ 3. ROLES ═══════════════ -->
+<section id="roles">
+  <div class="section-header">
+    <div class="section-icon icon-orange">3</div>
+    <h2 class="sec-title">Roles (Accountabilities)</h2>
+  </div>
+
+  <p>La Scrum Guide 2020 los llama "accountabilities" (responsabilidades) en vez de "roles". Son 3, y forman el <strong>Scrum Team</strong>:</p>
+
+  <div class="grid-3">
+    <div class="card" style="border-top: 3px solid #58a6ff;">
+      <div class="card-title">Product Owner (PO)</div>
+      <p><strong>Una sola persona</strong> responsable de maximizar el valor del producto.</p>
+      <ul>
+        <li>Crea y comunica el <strong>Product Goal</strong></li>
+        <li>Gestiona el <strong>Product Backlog</strong>: crea, ordena, prioriza items</li>
+        <li>Se asegura de que el backlog sea transparente y entendido</li>
+        <li>Es el <strong>unico</strong> que decide que va en el backlog</li>
+        <li>Dice <strong>que</strong> construir, no como</li>
+      </ul>
+      <div class="alert alert-info" style="margin-top: 12px;">
+        <strong>NO es:</strong> Un jefe de proyecto. No asigna tareas. No microgestiona. Es el representante del negocio/usuario ante el equipo.
+      </div>
+    </div>
+
+    <div class="card" style="border-top: 3px solid #3fb950;">
+      <div class="card-title">Scrum Master (SM)</div>
+      <p>Responsable de la <strong>efectividad del Scrum Team</strong>. Es un lider al servicio (servant-leader).</p>
+      <ul>
+        <li>Facilita los eventos de Scrum</li>
+        <li>Remueve <strong>impedimentos</strong> que bloquean al equipo</li>
+        <li>Coaching al equipo en autogestion y cross-funcionalidad</li>
+        <li>Ayuda al PO a gestionar el backlog efectivamente</li>
+        <li>Promueve la adopcion de Scrum en la organizacion</li>
+      </ul>
+      <div class="alert alert-info" style="margin-top: 12px;">
+        <strong>NO es:</strong> Un project manager, un secretario, ni el jefe del equipo. No asigna trabajo. Facilita y habilita.
+      </div>
+    </div>
+
+    <div class="card" style="border-top: 3px solid #f0883e;">
+      <div class="card-title">Developers</div>
+      <p>Las personas que crean cualquier aspecto del <strong>Incremento</strong> utilizable en cada Sprint.</p>
+      <ul>
+        <li>Crean el <strong>Sprint Backlog</strong> (plan para el Sprint)</li>
+        <li>Se auto-organizan: ellos deciden <strong>como</strong> hacer el trabajo</li>
+        <li>Aseguran calidad adhiriendose al <strong>Definition of Done</strong></li>
+        <li>Adaptan su plan diario hacia el Sprint Goal</li>
+        <li>Se responsabilizan mutuamente como profesionales</li>
+      </ul>
+      <div class="alert alert-info" style="margin-top: 12px;">
+        <strong>No solo programadores:</strong> Incluye disenadores, QA, analistas, etc. Cualquiera que contribuya al incremento.
+      </div>
+    </div>
+  </div>
+
+  <h3>El Scrum Team como unidad</h3>
+  <div class="card">
+    <ul>
+      <li><strong>Tamano:</strong> Maximo 10 personas (PO + SM + Developers). Lo suficientemente pequeno para ser agil, grande para completar trabajo significativo.</li>
+      <li><strong>Cross-funcional:</strong> El equipo tiene TODAS las habilidades necesarias para crear el incremento.</li>
+      <li><strong>Auto-gestionado:</strong> El equipo decide internamente quien hace que, cuando y como.</li>
+      <li><strong>Sin sub-equipos ni jerarquias</strong> dentro del Scrum Team.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════ 4. ARTEFACTOS ═══════════════ -->
+<section id="artefactos">
+  <div class="section-header">
+    <div class="section-icon icon-purple">4</div>
+    <h2 class="sec-title">Artefactos y sus Compromisos</h2>
+  </div>
+
+  <p>Cada artefacto tiene un <strong>compromiso</strong> asociado que asegura transparencia y foco:</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Product Backlog</div>
+      <p>Lista <strong>ordenada y emergente</strong> de todo lo que se necesita para mejorar el producto.</p>
+      <ul>
+        <li>Es la unica fuente de trabajo del Scrum Team</li>
+        <li>Nunca esta completo: evoluciona constantemente</li>
+        <li>Items mas arriba = mas detallados y listos</li>
+        <li>El PO es el responsable</li>
+      </ul>
+      <p><strong>Compromiso:</strong> <span class="badge badge-blue">Product Goal</span></p>
+      <p>El objetivo a largo plazo del producto. El Product Backlog existe para alcanzar este goal.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sprint Backlog</div>
+      <p>El <strong>plan del Sprint</strong>: compuesto por el Sprint Goal (por que), los items del Product Backlog seleccionados (que), y el plan de accion (como).</p>
+      <ul>
+        <li>Lo crean los Developers</li>
+        <li>Se actualiza durante el Sprint</li>
+        <li>Suficientemente detallado para inspeccionar en el Daily</li>
+        <li>Es un plan vivo, no un contrato</li>
+      </ul>
+      <p><strong>Compromiso:</strong> <span class="badge badge-green">Sprint Goal</span></p>
+      <p>El objetivo unico del Sprint. Da coherencia al trabajo y permite flexibilidad en el alcance.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Incremento</div>
+      <p>Un <strong>paso concreto</strong> hacia el Product Goal. Es la suma de todos los items completados en el Sprint, mas los incrementos anteriores.</p>
+      <ul>
+        <li>Debe ser utilizable (potentially releasable)</li>
+        <li>Puede haber multiples incrementos en un Sprint</li>
+        <li>Se presenta en el Sprint Review</li>
+        <li>Nunca se entrega algo que no cumpla el DoD</li>
+      </ul>
+      <p><strong>Compromiso:</strong> <span class="badge badge-orange">Definition of Done (DoD)</span></p>
+      <p>Descripcion formal del estado que debe cumplir el Incremento para ser considerado terminado.</p>
+    </div>
+  </div>
+
+  <h3>Definition of Done - Ejemplo</h3>
+  <div class="card">
+    <ul>
+      <li>Codigo escrito y revisado (code review)</li>
+      <li>Tests unitarios escritos y pasando (>80% coverage)</li>
+      <li>Tests de integracion pasando</li>
+      <li>Documentacion actualizada</li>
+      <li>Desplegado en ambiente de staging</li>
+      <li>Aprobado por QA</li>
+      <li>Sin bugs criticos conocidos</li>
+      <li>Performance aceptable (< 2s carga)</li>
+    </ul>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Si un item no cumple el DoD, no se incluye en el Incremento.</strong> No se presenta en el Sprint Review y vuelve al Product Backlog. Esto protege la calidad del producto.
+  </div>
+</section>
+
+<!-- ═══════════════ 5. EVENTOS ═══════════════ -->
+<section id="eventos">
+  <div class="section-header">
+    <div class="section-icon icon-red">5</div>
+    <h2 class="sec-title">Los 5 Eventos (Ceremonias)</h2>
+  </div>
+
+  <p>Todos los eventos son oportunidades formales de inspeccion y adaptacion. Son <strong>time-boxed</strong> (tienen duracion maxima).</p>
+
+  <div class="card" style="border-left: 4px solid #58a6ff;">
+    <div class="card-title">1. El Sprint (el contenedor)</div>
+    <p>Es el contenedor de todos los demas eventos. Un ciclo fijo de 1-4 semanas donde se crea un Incremento.</p>
+    <table>
+      <tr><th>Aspecto</th><th>Detalle</th></tr>
+      <tr><td>Duracion</td><td>1-4 semanas (fija, no cambia de sprint a sprint)</td></tr>
+      <tr><td>Inicia</td><td>Inmediatamente despues de que termina el anterior</td></tr>
+      <tr><td>Reglas</td><td>No se hacen cambios que pongan en peligro el Sprint Goal. El alcance puede re-negociarse con el PO. La calidad no disminuye.</td></tr>
+      <tr><td>Cancelacion</td><td>Solo el PO puede cancelar un Sprint (si el Sprint Goal se vuelve obsoleto). Es raro.</td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="border-left: 4px solid #3fb950;">
+    <div class="card-title">2. Sprint Planning</div>
+    <p>Inicia el Sprint. El equipo define <strong>que</strong> se puede entregar y <strong>como</strong> se hara.</p>
+    <table>
+      <tr><th>Aspecto</th><th>Detalle</th></tr>
+      <tr><td>Time-box</td><td>Maximo 8 horas para Sprint de 4 semanas (proporcional)</td></tr>
+      <tr><td>Participan</td><td>Todo el Scrum Team</td></tr>
+      <tr><td>Output</td><td>Sprint Goal + Sprint Backlog</td></tr>
+    </table>
+    <h3 style="margin-top: 16px;">Tres temas del Sprint Planning:</h3>
+    <ol>
+      <li><strong>Por que es valioso este Sprint?</strong> El PO propone como el producto podria incrementar su valor. El equipo define el Sprint Goal.</li>
+      <li><strong>Que se puede hacer en este Sprint?</strong> Los Developers seleccionan items del Product Backlog. El equipo refina y estima la capacidad.</li>
+      <li><strong>Como se hara el trabajo?</strong> Los Developers descomponen los items en tareas de 1 dia o menos.</li>
+    </ol>
+  </div>
+
+  <div class="card" style="border-left: 4px solid #f0883e;">
+    <div class="card-title">3. Daily Scrum</div>
+    <p>Reunion diaria de los Developers para inspeccionar progreso hacia el Sprint Goal y adaptar el Sprint Backlog.</p>
+    <table>
+      <tr><th>Aspecto</th><th>Detalle</th></tr>
+      <tr><td>Time-box</td><td><strong>15 minutos</strong>. No mas.</td></tr>
+      <tr><td>Participan</td><td>Developers (SM y PO opcionales)</td></tr>
+      <tr><td>Cuando</td><td>Todos los dias, misma hora, mismo lugar</td></tr>
+      <tr><td>Formato</td><td>Libre. Las 3 preguntas clasicas son una opcion, no la unica.</td></tr>
+    </table>
+    <div class="grid-2" style="margin-top: 14px;">
+      <div>
+        <h3>Formato clasico (3 preguntas):</h3>
+        <ol>
+          <li>Que hice ayer para avanzar al Sprint Goal?</li>
+          <li>Que voy a hacer hoy?</li>
+          <li>Tengo algun impedimento?</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Formato alternativo (walk the board):</h3>
+        <p>Se recorre el tablero de derecha a izquierda: cada item en progreso se discute. Que falta para terminarlo? Esta bloqueado?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="border-left: 4px solid #bc8cff;">
+    <div class="card-title">4. Sprint Review</div>
+    <p>Se inspecciona el resultado del Sprint y se determina futuras adaptaciones. Es una sesion de trabajo, <strong>no una demo/presentacion</strong>.</p>
+    <table>
+      <tr><th>Aspecto</th><th>Detalle</th></tr>
+      <tr><td>Time-box</td><td>Maximo 4 horas para Sprint de 4 semanas</td></tr>
+      <tr><td>Participan</td><td>Scrum Team + stakeholders clave</td></tr>
+      <tr><td>Output</td><td>Product Backlog actualizado con feedback y nuevas prioridades</td></tr>
+    </table>
+    <p>Se presenta el Incremento, se recibe feedback, se discute que hacer a continuacion. El Product Backlog se puede ajustar.</p>
+  </div>
+
+  <div class="card" style="border-left: 4px solid #ff7b72;">
+    <div class="card-title">5. Sprint Retrospective</div>
+    <p>El equipo inspecciona <strong>como fue el Sprint</strong> respecto a personas, interacciones, procesos y herramientas. Se planifican mejoras.</p>
+    <table>
+      <tr><th>Aspecto</th><th>Detalle</th></tr>
+      <tr><td>Time-box</td><td>Maximo 3 horas para Sprint de 4 semanas</td></tr>
+      <tr><td>Participan</td><td>Todo el Scrum Team</td></tr>
+      <tr><td>Output</td><td>Acciones de mejora concretas (idealmente se incluyen en el siguiente Sprint Backlog)</td></tr>
+    </table>
+    <h3>Formatos populares de Retro:</h3>
+    <div class="grid-3">
+      <div class="card"><strong>Start-Stop-Continue:</strong> Que deberiamos empezar a hacer? Dejar de hacer? Seguir haciendo?</div>
+      <div class="card"><strong>Mad-Sad-Glad:</strong> Que nos enojo? Que nos entristeció? Que nos alegro?</div>
+      <div class="card"><strong>4Ls:</strong> Liked, Learned, Lacked, Longed for</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 6. ANATOMIA DEL SPRINT ═══════════════ -->
+<section id="sprint">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">6</div>
+    <h2 class="sec-title">Anatomia de un Sprint (2 semanas)</h2>
+  </div>
+
+  <div class="timeline">
+    <div class="timeline-item">
+      <h4>Dia 1 - Sprint Planning (4h)</h4>
+      <p>Definir Sprint Goal. Seleccionar items del backlog. Descomponer en tareas.</p>
+    </div>
+    <div class="timeline-item">
+      <h4>Dia 1-9 - Desarrollo + Daily Scrum (15 min/dia)</h4>
+      <p>El equipo trabaja en los items. Cada dia se sincronizan en el Daily. El Sprint Backlog se actualiza.</p>
+    </div>
+    <div class="timeline-item">
+      <h4>Refinamiento (continuo, ~10% del Sprint)</h4>
+      <p>El equipo refina items del Product Backlog para futuros Sprints. No es un evento oficial pero es una actividad esencial.</p>
+    </div>
+    <div class="timeline-item">
+      <h4>Dia 10 - Sprint Review (2h)</h4>
+      <p>Mostrar incremento a stakeholders. Recoger feedback. Adaptar el backlog.</p>
+    </div>
+    <div class="timeline-item">
+      <h4>Dia 10 - Sprint Retrospective (1.5h)</h4>
+      <p>Reflexionar sobre el proceso. Identificar mejoras. Comprometerse a acciones concretas.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>El refinamiento no es un evento formal de Scrum</strong> pero la Scrum Guide lo menciona como actividad necesaria. El equipo dedica ~10% de su capacidad a refinar items del Product Backlog (detallar, estimar, dividir historias grandes).
+  </div>
+</section>
+
+<!-- ═══════════════ 7. ESTIMACION ═══════════════ -->
+<section id="estimacion">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">7</div>
+    <h2 class="sec-title">Estimacion y Sizing</h2>
+  </div>
+
+  <p>Scrum no prescribe un metodo de estimacion, pero la comunidad ha desarrollado varias tecnicas:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Story Points (Puntos de Historia)</div>
+      <p>Medida <strong>relativa</strong> de esfuerzo, complejidad e incertidumbre. No son horas.</p>
+      <p>Escala Fibonacci: <strong>1, 2, 3, 5, 8, 13, 21</strong></p>
+      <ul>
+        <li>1 punto: "Cambiar un texto en la UI"</li>
+        <li>5 puntos: "Crear formulario con validaciones"</li>
+        <li>13 puntos: "Integrar pasarela de pagos"</li>
+        <li>21+ puntos: Demasiado grande, hay que dividir</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Planning Poker</div>
+      <p>Tecnica de estimacion grupal:</p>
+      <ol>
+        <li>PO presenta una historia de usuario</li>
+        <li>El equipo discute y aclara dudas</li>
+        <li>Cada Developer elige una carta con su estimacion (sin ver las de otros)</li>
+        <li>Se revelan simultaneamente</li>
+        <li>Si hay gran divergencia, se discute y se vuelve a votar</li>
+        <li>Consenso &rarr; se asignan los puntos</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>T-Shirt Sizing (alternativa rapida)</h3>
+  <table>
+    <tr><th>Talla</th><th>Equivalente aproximado</th><th>Ejemplo</th></tr>
+    <tr><td><strong>XS</strong></td><td>1-2 story points</td><td>Fix de typo, cambio de color</td></tr>
+    <tr><td><strong>S</strong></td><td>3 story points</td><td>Agregar un campo a un formulario</td></tr>
+    <tr><td><strong>M</strong></td><td>5 story points</td><td>Crear un nuevo endpoint + tests</td></tr>
+    <tr><td><strong>L</strong></td><td>8-13 story points</td><td>Feature completa con frontend y backend</td></tr>
+    <tr><td><strong>XL</strong></td><td>21+ story points</td><td>Necesita dividirse</td></tr>
+  </table>
+
+  <h3>Velocity (Velocidad)</h3>
+  <p>La <strong>velocidad</strong> es la cantidad promedio de story points que el equipo completa por Sprint. Se usa para planificar cuanto trabajo cabe en futuros Sprints.</p>
+  <div class="alert alert-warn">
+    <strong>La velocidad NO es una metrica de productividad.</strong> Nunca compares velocidad entre equipos. Cada equipo estima diferente. Usarla como KPI incentiva la inflacion de puntos.
+  </div>
+</section>
+
+<!-- ═══════════════ 8. METRICAS ═══════════════ -->
+<section id="metricas">
+  <div class="section-header">
+    <div class="section-icon icon-blue">8</div>
+    <h2 class="sec-title">Metricas Scrum</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Burndown Chart</div>
+      <p>Grafica que muestra el <strong>trabajo restante</strong> en el Sprint a lo largo del tiempo. Eje Y = puntos restantes. Eje X = dias del Sprint.</p>
+      <ul>
+        <li>Linea ideal: recta de total a 0</li>
+        <li>Linea real: muestra progreso real</li>
+        <li>Si la real esta arriba de la ideal: el equipo va atrasado</li>
+        <li>Si esta abajo: va adelantado</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Burnup Chart</div>
+      <p>Muestra el <strong>trabajo completado</strong> acumulado vs. el alcance total. Util para ver cambios de alcance.</p>
+      <ul>
+        <li>Dos lineas: trabajo completado y alcance total</li>
+        <li>Si la linea de alcance sube, se agrego trabajo</li>
+        <li>Cuando ambas lineas se cruzan: Sprint completo</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Velocity Chart</div>
+      <p>Muestra story points completados por Sprint a lo largo del tiempo. Permite ver tendencias y predecir capacidad.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Cumulative Flow Diagram</div>
+      <p>Muestra el estado de todos los items a lo largo del tiempo (To Do, In Progress, Done). Identifica cuellos de botella.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 9. ANTI-PATRONES ═══════════════ -->
+<section id="antipatrones">
+  <div class="section-header">
+    <div class="section-icon icon-red">9</div>
+    <h2 class="sec-title">Anti-patrones Comunes</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Scrum Zombie</div>
+    <p>El equipo hace todas las ceremonias pero no entiende el por que. Daily Scrum de 30 minutos leyendo reportes. Retros sin acciones. Sprint Reviews sin stakeholders.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Scope Creep en el Sprint</div>
+    <p>Se agregan items al Sprint sin negociar con el PO ni considerar el Sprint Goal. El Sprint Backlog crece sin control.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">El PO ausente</div>
+    <p>El Product Owner no esta disponible para aclarar dudas. Los Developers asumen, se equivocan, y se pierde un Sprint.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">El SM como Project Manager</div>
+    <p>El Scrum Master asigna tareas, pide reportes de estado, y "gestiona" al equipo. Esto mata la auto-organizacion.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">No respetar el DoD</div>
+    <p>"Esta casi listo, lo terminamos en el proximo Sprint." Si no cumple el DoD, no es un incremento. Acumular deuda tecnica destruye la agilidad.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Sprints de longitud variable</div>
+    <p>Extender el Sprint porque "falta poquito." El Sprint es time-boxed. Lo que no se termina, vuelve al backlog.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ 10. ESCALADO ═══════════════ -->
+<section id="escalado">
+  <div class="section-header">
+    <div class="section-icon icon-purple">10</div>
+    <h2 class="sec-title">Scrum a Escala</h2>
+  </div>
+
+  <p>Cuando un producto necesita multiples equipos Scrum:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Nexus (co-creado por Ken Schwaber)</div>
+      <ul>
+        <li>3-9 equipos Scrum trabajando en un solo producto</li>
+        <li>Un Product Backlog, un Product Owner</li>
+        <li>Nexus Integration Team coordina dependencias</li>
+        <li>Eventos de integracion adicionales</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">SAFe (Scaled Agile Framework)</div>
+      <ul>
+        <li>El mas usado en empresas grandes</li>
+        <li>Agile Release Trains (ARTs) de 50-125 personas</li>
+        <li>Program Increment (PI) Planning cada 8-12 semanas</li>
+        <li>Critica: demasiada burocracia, "agile de nombre"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">LeSS (Large-Scale Scrum)</div>
+      <ul>
+        <li>Extension minimalista de Scrum</li>
+        <li>2-8 equipos, un Product Owner, un backlog</li>
+        <li>Eventos compartidos (Sprint Planning, Review)</li>
+        <li>Filosofia: descentralizar, simplificar</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Scrum@Scale</div>
+      <ul>
+        <li>Co-creado por Jeff Sutherland</li>
+        <li>Scrum de Scrums para coordinacion</li>
+        <li>Escalado fractal: aplica Scrum recursivamente</li>
+        <li>Modular y adaptable</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 11. CASO PRACTICO ═══════════════ -->
+<section id="caso">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">11</div>
+    <h2 class="sec-title">Caso Practico: App de Delivery</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Contexto</div>
+    <p>Startup de delivery de comida. Equipo de 6 personas: 1 PO (CEO), 1 SM, 2 backend devs, 1 frontend dev, 1 disenador/QA. Sprints de 2 semanas.</p>
+  </div>
+
+  <h3>Product Goal</h3>
+  <p><em>"Lanzar un MVP funcional en 3 meses que permita a usuarios pedir comida de restaurantes locales y recibirla en menos de 45 minutos."</em></p>
+
+  <h3>Product Backlog (priorizado)</h3>
+  <table>
+    <tr><th>#</th><th>Item</th><th>Puntos</th><th>Prioridad</th></tr>
+    <tr><td>1</td><td>Como usuario, quiero ver restaurantes cercanos en un mapa</td><td>8</td><td>Must</td></tr>
+    <tr><td>2</td><td>Como usuario, quiero ver el menu de un restaurante</td><td>5</td><td>Must</td></tr>
+    <tr><td>3</td><td>Como usuario, quiero agregar items a un carrito</td><td>5</td><td>Must</td></tr>
+    <tr><td>4</td><td>Como usuario, quiero pagar con tarjeta</td><td>13</td><td>Must</td></tr>
+    <tr><td>5</td><td>Como repartidor, quiero ver pedidos disponibles</td><td>8</td><td>Must</td></tr>
+    <tr><td>6</td><td>Como usuario, quiero rastrear mi pedido en tiempo real</td><td>13</td><td>Should</td></tr>
+    <tr><td>7</td><td>Como restaurante, quiero gestionar mi menu</td><td>8</td><td>Should</td></tr>
+    <tr><td>8</td><td>Como usuario, quiero guardar direcciones favoritas</td><td>3</td><td>Could</td></tr>
+  </table>
+
+  <h3>Sprint 1 - Sprint Goal</h3>
+  <div class="alert alert-success">
+    <strong>"Los usuarios pueden descubrir restaurantes y ver sus menus."</strong><br>
+    Items seleccionados: #1 (8pts) + #2 (5pts) = 13 story points. Velocidad asumida para primer Sprint: 15 pts.
+  </div>
+</section>
+
+<!-- ═══════════════ 12. RESUMEN ═══════════════ -->
+<section id="resumen">
+  <div class="section-header">
+    <div class="section-icon icon-green">12</div>
+    <h2 class="sec-title">Resumen Final</h2>
+  </div>
+
+  <div class="card" style="border-color: #58a6ff;">
+    <div class="card-title" style="font-size: 17px;">Scrum en una pagina</div>
+    <table>
+      <tr><th>Categoria</th><th>Elementos</th></tr>
+      <tr><td><strong>Pilares</strong></td><td>Transparencia, Inspeccion, Adaptacion</td></tr>
+      <tr><td><strong>Valores</strong></td><td>Compromiso, Foco, Apertura, Respeto, Coraje</td></tr>
+      <tr><td><strong>Roles</strong></td><td>Product Owner, Scrum Master, Developers</td></tr>
+      <tr><td><strong>Artefactos</strong></td><td>Product Backlog (Product Goal), Sprint Backlog (Sprint Goal), Incremento (DoD)</td></tr>
+      <tr><td><strong>Eventos</strong></td><td>Sprint, Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Recuerda:</strong> Scrum es simple de entender, dificil de dominar. Los equipos que realmente lo adoptan no solo siguen las reglas — internalizan los valores y principios que los sustentan.
+  </div>
+</section>
+
+</div>
+
+<script>
+  const links = document.querySelectorAll('#sidebar a');
+  const sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>

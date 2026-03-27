@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo BETO Multi-Tarea — Clasificador NPS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg2: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --indigo: #4f46e5;
+      --indigo-light: #6366f1;
+      --indigo-pale: #eef2ff;
+      --green: #10b981;
+      --green-pale: #ecfdf5;
+      --orange: #f59e0b;
+      --orange-pale: #fffbeb;
+      --red: #ef4444;
+      --red-pale: #fef2f2;
+      --purple: #8b5cf6;
+      --purple-pale: #f5f3ff;
+      --cyan: #06b6d4;
+      --cyan-pale: #ecfeff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+      --shadow: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.04);
+      --shadow-md: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    /* ─── NAVBAR ─── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 1rem;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--indigo);
+      white-space: nowrap;
+      letter-spacing: -0.3px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0;
+      list-style: none;
+    }
+    .nav-links a {
+      display: block;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      border-radius: 6px;
+      transition: color .15s, background .15s;
+    }
+    .nav-links a:hover { color: var(--indigo); background: var(--indigo-pale); }
+
+    /* ─── LAYOUT ─── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 0; }
+    section:nth-child(even) { background: var(--bg2); }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: linear-gradient(135deg, #eef2ff 0%, #f0fdf4 50%, #fffbeb 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4.5rem 0 3.5rem;
+    }
+    .hero-content { text-align: center; }
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .badge-indigo { background: var(--indigo); color: #fff; }
+    .badge-green { background: var(--green); color: #fff; }
+    .badge-orange { background: var(--orange); color: #fff; }
+    .badge-purple { background: var(--purple); color: #fff; }
+    .badge-cyan { background: var(--cyan); color: #fff; }
+    .badge-gray { background: #e2e8f0; color: var(--text-muted); }
+
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin-bottom: .75rem;
+    }
+    .hero h1 span { color: var(--indigo); }
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .c-indigo { color: var(--indigo); }
+    .c-green { color: var(--green); }
+    .c-orange { color: var(--orange); }
+    .c-purple { color: var(--purple); }
+    .c-red { color: var(--red); }
+    .c-cyan { color: var(--cyan); }
+
+    /* ─── SECTION HEADERS ─── */
+    .section-header { margin-bottom: 2.5rem; }
+    .section-number {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 28px;
+      margin-bottom: .5rem;
+    }
+    .section-header h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: .3rem;
+    }
+    .section-header p { color: var(--text-muted); max-width: 600px; }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: .75rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .icon-indigo { background: var(--indigo-pale); }
+    .icon-green { background: var(--green-pale); }
+    .icon-orange { background: var(--orange-pale); }
+    .icon-red { background: var(--red-pale); }
+    .icon-purple { background: var(--purple-pale); }
+    .icon-cyan { background: var(--cyan-pale); }
+
+    /* ─── ARCHITECTURE DIAGRAM ─── */
+    .arch-flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .arch-block {
+      width: 100%;
+      max-width: 700px;
+    }
+    .arch-step {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 0;
+    }
+    .arch-step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .arch-step-body { flex: 1; min-width: 0; }
+    .arch-step-title { font-weight: 700; font-size: 14px; }
+    .arch-step-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .arch-step-dim {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--indigo);
+      background: var(--indigo-pale);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .arch-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 28px;
+      color: var(--text-light);
+      font-size: 18px;
+    }
+    .arch-split {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      width: 100%;
+      max-width: 700px;
+    }
+    .arch-split .arch-step { flex-direction: column; text-align: center; gap: .5rem; }
+    .arch-split .arch-step-icon { width: 36px; height: 36px; font-size: 16px; margin: 0 auto; }
+
+    /* ─── GRIDS ─── */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+
+    /* ─── MEJORAS CARDS ─── */
+    .mejora-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .mejora-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .mejora-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .mejora-card.m1::before { background: var(--red); }
+    .mejora-card.m2::before { background: var(--green); }
+    .mejora-card.m3::before { background: var(--orange); }
+    .mejora-card.m4::before { background: var(--indigo); }
+    .mejora-num {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+    .mejora-icon { font-size: 2rem; margin-bottom: .75rem; }
+    .mejora-card h3 { font-size: 16px; font-weight: 700; margin-bottom: .5rem; }
+    .mejora-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.6; }
+    .mejora-tag {
+      display: inline-block;
+      margin-top: .75rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* ─── TABLE ─── */
+    .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead { background: var(--bg2); }
+    th {
+      padding: .75rem 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: .75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg); }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--indigo); }
+
+    /* ─── TASK WEIGHTS ─── */
+    .weight-bar-wrap { margin-top: .25rem; }
+    .weight-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .weight-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: .6rem;
+    }
+    .weight-fill { height: 100%; border-radius: 4px; transition: width .6s ease; }
+
+    /* ─── CATEGORIES ACCORDION ─── */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .75rem; }
+    .cat-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem 1rem;
+      cursor: pointer;
+      background: var(--card);
+      transition: background .15s;
+      user-select: none;
+    }
+    .cat-header:hover { background: var(--bg); }
+    .cat-name { font-weight: 700; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+    .cat-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: var(--indigo-pale);
+      color: var(--indigo);
+    }
+    .cat-arrow { color: var(--text-light); font-size: 12px; transition: transform .2s; }
+    .cat-item.open .cat-arrow { transform: rotate(180deg); }
+    .cat-body { display: none; padding: 0 1rem .85rem; border-top: 1px solid var(--border); }
+    .cat-item.open .cat-body { display: block; }
+    .sub-list { list-style: none; padding-top: .6rem; display: flex; flex-direction: column; gap: 4px; }
+    .sub-list li {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sub-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--indigo-light); flex-shrink: 0; }
+    .tag-new {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--green-pale);
+      color: var(--green);
+      letter-spacing: .3px;
+    }
+    .tag-merged {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--orange-pale);
+      color: var(--orange);
+    }
+
+    /* ─── RESULTS TABLE ─── */
+    .f1-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .f1-bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .f1-fill { height: 100%; border-radius: 3px; }
+    .best-epoch { background: var(--green-pale); }
+    .best-epoch td { color: var(--text); }
+
+    /* ─── INFERENCE PIPELINE ─── */
+    .pipe-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pipe-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .75rem 1rem;
+      flex: 1;
+      min-width: 180px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pipe-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--indigo);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .pipe-step-body { flex: 1; }
+    .pipe-step-title { font-weight: 700; font-size: 13px; }
+    .pipe-step-desc { font-size: 11.5px; color: var(--text-muted); }
+    .pipe-arrow { font-size: 18px; color: var(--text-light); flex-shrink: 0; }
+
+    /* ─── CODE BLOCKS ─── */
+    pre {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+    }
+    .kw { color: #c084fc; }
+    .cls { color: #67e8f9; }
+    .fn { color: #86efac; }
+    .str { color: #fca5a5; }
+    .num { color: #fb923c; }
+    .cm { color: #64748b; font-style: italic; }
+
+    /* ─── INFO BOX ─── */
+    .info-box {
+      display: flex;
+      gap: .75rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      font-size: 13.5px;
+    }
+    .info-box.info { background: var(--indigo-pale); border-color: #c7d2fe; color: #3730a3; }
+    .info-box.success { background: var(--green-pale); border-color: #a7f3d0; color: #065f46; }
+    .info-box.warning { background: var(--orange-pale); border-color: #fde68a; color: #92400e; }
+    .info-box-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 2.5rem 0;
+      margin-top: 0;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    footer h4 { color: #f1f5f9; font-size: 14px; margin-bottom: .5rem; }
+    footer p { font-size: 13px; line-height: 1.7; }
+    .footer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 12px;
+      margin: 3px 3px 3px 0;
+    }
+
+    /* ─── UTIL ─── */
+    .mt-1 { margin-top: .5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .text-sm { font-size: 13px; color: var(--text-muted); }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      section { padding: 2.5rem 0; }
+      .arch-split { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <span class="nav-brand">BETO Multi-Tarea</span>
+    <ul class="nav-links">
+      <li><a href="#arquitectura">Arquitectura</a></li>
+      <li><a href="#mejoras">Mejoras</a></li>
+      <li><a href="#entrenamiento">Entrenamiento</a></li>
+      <li><a href="#jerarquia">Jerarquía</a></li>
+      <li><a href="#resultados">Resultados</a></li>
+      <li><a href="#inferencia">Inferencia</a></li>
+      <li><a href="#produccion">Producción</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="container hero-content">
+    <div class="hero-badges">
+      <span class="badge badge-indigo">BETO</span>
+      <span class="badge badge-green">Multi-Task Learning</span>
+      <span class="badge badge-orange">PyTorch</span>
+      <span class="badge badge-purple">Focal Loss</span>
+      <span class="badge badge-cyan">Español</span>
+      <span class="badge badge-gray">v1.0</span>
+    </div>
+    <h1>Modelo <span>BETO</span> Multi-Tarea<br>Clasificador NPS</h1>
+    <p>Clasifica comentarios de un centro comercial en español prediciendo simultáneamente <strong>Tono</strong>, <strong>Categoría</strong> y <strong>Subcategoría</strong> con una arquitectura Multi-Task Learning basada en BETO.</p>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-value c-indigo">3</div>
+        <div class="stat-label">Tareas simultáneas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value c-green">1,345</div>
+        <div class="stat-label">Comentarios en dataset</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value c-orange">14</div>
+        <div class="stat-label">Categorías</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value c-purple">46</div>
+        <div class="stat-label">Subcategorías</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value c-green">0.7261</div>
+        <div class="stat-label">Mejor F1 global</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ARQUITECTURA -->
+<section id="arquitectura">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>Arquitectura del Modelo</h2>
+      <p>Flujo completo desde el texto de entrada hasta las predicciones de las tres tareas.</p>
+    </div>
+    <div class="grid-2" style="gap:2rem; align-items:start;">
+      <!-- Diagrama flow -->
+      <div class="arch-flow">
+        <div class="arch-block">
+          <div class="arch-step" style="border-color:#c7d2fe; background:#eef2ff;">
+            <div class="arch-step-icon" style="background:#c7d2fe;">📝</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">Texto de entrada</div>
+              <div class="arch-step-desc">Comentario en español del cliente (sin procesar)</div>
+            </div>
+            <span class="arch-step-dim">string</span>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-step" style="border-color:#c7d2fe;">
+            <div class="arch-step-icon" style="background:#eef2ff;">🔤</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">Tokenizador BETO</div>
+              <div class="arch-step-desc">WordPiece tokenization, padding y truncado</div>
+            </div>
+            <span class="arch-step-dim">128 tokens</span>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-step" style="border-color:#a5b4fc; background:#f5f3ff;">
+            <div class="arch-step-icon" style="background:#ddd6fe;">🧠</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">BETO Encoder</div>
+              <div class="arch-step-desc"><a href="https://huggingface.co/dccuchile/bert-base-spanish-wwm-cased">bert-base-spanish-wwm-cased</a> · 12 capas transformer · ~111M parámetros</div>
+            </div>
+            <span class="arch-step-dim">batch × 128 × 768</span>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <div class="arch-step" style="border-color:#6ee7b7; background:#ecfdf5;">
+            <div class="arch-step-icon" style="background:#a7f3d0;">🎯</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">Attention Pooling</div>
+              <div class="arch-step-desc">Pondera todos los tokens aprendiendo atención sobre la secuencia</div>
+            </div>
+            <span class="arch-step-dim">batch × 768</span>
+          </div>
+          <div class="arch-arrow">↓</div>
+          <!-- Split en 3 cabezas -->
+          <div class="arch-split">
+            <div class="arch-step" style="border-color:#fca5a5; background:#fef2f2;">
+              <div class="arch-step-icon" style="background:#fecaca;">😊</div>
+              <div class="arch-step-body">
+                <div class="arch-step-title" style="text-align:center;">Cabeza Tono</div>
+                <div class="arch-step-desc" style="text-align:center;">Linear 768→384→3 clases</div>
+              </div>
+            </div>
+            <div class="arch-step" style="border-color:#fcd34d; background:#fffbeb;">
+              <div class="arch-step-icon" style="background:#fde68a;">📂</div>
+              <div class="arch-step-body">
+                <div class="arch-step-title" style="text-align:center;">Cabeza Categoría</div>
+                <div class="arch-step-desc" style="text-align:center;">Linear 768→384→14 clases</div>
+              </div>
+            </div>
+            <div class="arch-step" style="border-color:#6ee7b7; background:#ecfdf5;">
+              <div class="arch-step-icon" style="background:#a7f3d0;">🏷️</div>
+              <div class="arch-step-body">
+                <div class="arch-step-title" style="text-align:center;">Cabeza Subcategoría</div>
+                <div class="arch-step-desc" style="text-align:center;">Linear 768→384→46 clases</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detalles componentes -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div class="card-title">
+            <span class="card-icon icon-indigo">🔤</span>
+            AttentionPooling
+          </div>
+          <p class="text-sm">En lugar de usar solo el token <code>[CLS]</code>, esta capa aprende a <strong>ponderar todos los 128 tokens</strong> de la secuencia según su relevancia para la clasificación.</p>
+          <div class="mt-2">
+            <pre><code><span class="kw">class</span> <span class="cls">AttentionPooling</span>:
+  hidden_states → (batch, 128, 768)
+  attn = Linear(768→384) → Tanh
+       → Linear(384→1) → Softmax
+  output = Σ(attn_weights × tokens)
+  output → (batch, 768)</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="card-icon icon-orange">🏗️</span>
+            Cabezas de Clasificación
+          </div>
+          <p class="text-sm">Las tres cabezas comparten la misma arquitectura interna pero predicen clases distintas. El <strong>Dropout</strong> previene overfitting.</p>
+          <div class="mt-2">
+            <pre><code><span class="cm"># Cada cabeza tiene:</span>
+Dropout(0.3)
+→ Linear(768 → 384) → ReLU
+→ Dropout(0.3)
+→ Linear(384 → N_clases)
+→ Logits (sin softmax)</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span class="card-icon icon-green">🔗</span>
+            Enmascaramiento Jerárquico
+          </div>
+          <p class="text-sm">Durante la inferencia, las subcategorías inválidas para la categoría predicha se enmascaran con <code>-1e4</code>, asegurando coherencia jerárquica.</p>
+          <div class="mt-2 info-box info">
+            <span class="info-box-icon">💡</span>
+            <span>Si se predice "Parqueo", solo las 7 subcategorías de parqueo son candidatas. Las otras 39 quedan bloqueadas.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEJORAS -->
+<section id="mejoras">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>4 Mejoras Implementadas</h2>
+      <p>Técnicas avanzadas aplicadas sobre la versión base que incrementaron el F1 global de manera sustancial.</p>
+    </div>
+    <div class="grid-2">
+      <div class="mejora-card m1">
+        <div class="mejora-num c-red">Mejora 1</div>
+        <h3>Focal Loss</h3>
+        <p>Reemplaza la Cross-Entropy estándar. <strong>Penaliza más los ejemplos difíciles</strong> y reduce el peso de los ejemplos ya bien clasificados. Con γ=2.0, los ejemplos con baja probabilidad reciben hasta 4× más atención.</p>
+        <div class="mt-2">
+          <pre style="font-size:11px;"><code><span class="cm"># Fórmula Focal Loss</span>
+FL = -(1 - p_t)^<span class="num">γ</span> × log(p_t)
+<span class="cm"># γ=0 → CrossEntropy normal</span>
+<span class="cm"># γ=2 → penaliza ejemplos difíciles</span></code></pre>
+        </div>
+        <span class="mejora-tag" style="background:var(--red-pale); color:var(--red);">γ = 2.0</span>
+      </div>
+
+      <div class="mejora-card m2">
+        <div class="mejora-num c-green">Mejora 2</div>
+        <h3>Stratified Split</h3>
+        <p>La división train/validación <strong>preserva la distribución de clases</strong> en ambos conjuntos. Con StratifiedShuffleSplit se garantiza que las clases minoritarias estén representadas en validación.</p>
+        <div class="mt-2">
+          <div class="grid-2" style="gap:.5rem;">
+            <div style="background:var(--bg2); border-radius:8px; padding:.75rem; text-align:center;">
+              <div style="font-size:1.4rem; font-weight:800; color:var(--green);">80%</div>
+              <div style="font-size:12px; color:var(--text-muted);">Train · 1,076 samples</div>
+            </div>
+            <div style="background:var(--bg2); border-radius:8px; padding:.75rem; text-align:center;">
+              <div style="font-size:1.4rem; font-weight:800; color:var(--indigo);">20%</div>
+              <div style="font-size:12px; color:var(--text-muted);">Validación · 269 samples</div>
+            </div>
+          </div>
+        </div>
+        <span class="mejora-tag" style="background:var(--green-pale); color:var(--green);">Seed = 42</span>
+      </div>
+
+      <div class="mejora-card m3">
+        <div class="mejora-num c-orange">Mejora 3</div>
+        <h3>Class Weights Dinámicos</h3>
+        <p>Se calculan pesos <strong>inversamente proporcionales a la frecuencia de cada clase</strong>, con suavizado de raíz cuadrada para evitar pesos extremos. Se integran directamente en Focal Loss.</p>
+        <div class="mt-2">
+          <pre style="font-size:11px;"><code><span class="cm"># weight = 1 / count^smoothing</span>
+<span class="cm"># smoothing = 0.5 (raíz cuadrada)</span>
+<span class="cm"># Normalizado a media = 1.0</span>
+weights = <span class="num">1</span> / (count ** <span class="num">0.5</span>)
+weights /= weights.mean()</code></pre>
+        </div>
+        <span class="mejora-tag" style="background:var(--orange-pale); color:var(--orange);">Smoothing = 0.5</span>
+      </div>
+
+      <div class="mejora-card m4">
+        <div class="mejora-num c-indigo">Mejora 4</div>
+        <h3>Attention Pooling</h3>
+        <p>Sustituye el pooling simple del token <code>[CLS]</code>. Una <strong>red de atención aprende qué tokens son informativos</strong> para cada clasificación, obteniendo una representación contextual más rica.</p>
+        <div class="mt-2">
+          <div class="info-box info">
+            <span class="info-box-icon">💡</span>
+            <span>En "[CLS] el parqueo es muy costoso [SEP]", el modelo aprende a dar más peso a "parqueo" y "costoso".</span>
+          </div>
+        </div>
+        <span class="mejora-tag" style="background:var(--indigo-pale); color:var(--indigo);">768 → 384 → 1 → Softmax</span>
+      </div>
+    </div>
+
+    <div class="mt-3 card" style="border-left: 3px solid var(--indigo);">
+      <div class="card-title"><span class="card-icon icon-cyan">🔑</span>Keywords Boosting</div>
+      <p class="text-sm">Sistema complementario que <strong>amplifica la confianza</strong> del modelo cuando el texto contiene palabras clave definidas en <code>keywords_NPS.txt</code>. Se suman directamente a los logits antes del softmax.</p>
+      <div class="mt-2 grid-2" style="gap:.75rem;">
+        <div style="background:var(--bg2); border-radius:8px; padding:.75rem;">
+          <div style="font-weight:700; font-size:13px; margin-bottom:4px;">Boost Subcategoría</div>
+          <div class="mono" style="font-size:16px; color:var(--green);">+2.0</div>
+          <div style="font-size:12px; color:var(--text-muted);">Al logit de subcategoría correspondiente</div>
+        </div>
+        <div style="background:var(--bg2); border-radius:8px; padding:.75rem;">
+          <div style="font-weight:700; font-size:13px; margin-bottom:4px;">Boost Categoría</div>
+          <div class="mono" style="font-size:16px; color:var(--indigo);">+1.5</div>
+          <div style="font-size:12px; color:var(--text-muted);">A las categorías padre de la subcategoría</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENTRENAMIENTO -->
+<section id="entrenamiento">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Configuración de Entrenamiento</h2>
+      <p>Hiperparámetros, optimizador, scheduler y pesos por tarea usados en el entrenamiento.</p>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem; align-items:start;">
+      <!-- Hiperparámetros -->
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Parámetro</th>
+                <th>Valor</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code class="mono">MAX_LENGTH</code></td>
+                <td><strong>128</strong></td>
+                <td class="text-sm">Tokens máximos por comentario</td>
+              </tr>
+              <tr>
+                <td><code class="mono">BATCH_SIZE</code></td>
+                <td><strong>16</strong></td>
+                <td class="text-sm">Muestras por batch</td>
+              </tr>
+              <tr>
+                <td><code class="mono">EPOCHS</code></td>
+                <td><strong>15</strong></td>
+                <td class="text-sm">Entrenamiento formal completado</td>
+              </tr>
+              <tr>
+                <td><code class="mono">LEARNING_RATE</code></td>
+                <td><strong>2e-5</strong></td>
+                <td class="text-sm">AdamW, típico para fine-tuning BERT</td>
+              </tr>
+              <tr>
+                <td><code class="mono">WEIGHT_DECAY</code></td>
+                <td><strong>0.01</strong></td>
+                <td class="text-sm">Regularización L2</td>
+              </tr>
+              <tr>
+                <td><code class="mono">DROPOUT_RATE</code></td>
+                <td><strong>0.3</strong></td>
+                <td class="text-sm">En todas las cabezas de clasificación</td>
+              </tr>
+              <tr>
+                <td><code class="mono">FOCAL_GAMMA</code></td>
+                <td><strong>2.0</strong></td>
+                <td class="text-sm">Parámetro de enfoque en Focal Loss</td>
+              </tr>
+              <tr>
+                <td><code class="mono">SEED</code></td>
+                <td><strong>42</strong></td>
+                <td class="text-sm">Reproducibilidad</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-title"><span class="card-icon icon-indigo">📈</span>Scheduler: Cosine Warmup</div>
+          <p class="text-sm">El learning rate sube gradualmente durante el 10% inicial del entrenamiento (warmup) y luego decae con una curva coseno hasta llegar a 0.</p>
+          <div class="mt-2" style="height:50px; background:var(--bg2); border-radius:8px; overflow:hidden; position:relative;">
+            <svg viewBox="0 0 300 50" style="width:100%; height:100%;">
+              <defs>
+                <linearGradient id="schedGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#4f46e5" stop-opacity=".3"/>
+                  <stop offset="100%" stop-color="#4f46e5" stop-opacity=".05"/>
+                </linearGradient>
+              </defs>
+              <!-- Warmup line -->
+              <polyline points="0,50 30,5" stroke="#4f46e5" stroke-width="2" fill="none"/>
+              <!-- Cosine decay -->
+              <path d="M30,5 Q100,5 150,15 Q200,25 250,40 Q275,46 300,50" stroke="#4f46e5" stroke-width="2" fill="none"/>
+              <!-- Fill -->
+              <path d="M0,50 L30,5 Q100,5 150,15 Q200,25 250,40 Q275,46 300,50 Z" fill="url(#schedGrad)"/>
+              <!-- Warmup marker -->
+              <line x1="30" y1="0" x2="30" y2="50" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2"/>
+              <text x="32" y="12" fill="#f59e0b" font-size="7" font-family="Inter">Warmup 10%</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Task Weights -->
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="card-icon icon-orange">⚖️</span>Pesos por Tarea (TASK_WEIGHTS)</div>
+          <p class="text-sm" style="margin-bottom:1rem;">La pérdida combinada pondera más las tareas más específicas. Subcategoría recibe 1.5× para compensar su mayor dificultad.</p>
+
+          <div class="weight-bar-wrap">
+            <div class="weight-label">
+              <span>😊 Tono</span>
+              <strong>1.0×</strong>
+            </div>
+            <div class="weight-bar">
+              <div class="weight-fill" style="width:66.7%; background:var(--red);"></div>
+            </div>
+
+            <div class="weight-label">
+              <span>📂 Categoría</span>
+              <strong>1.2×</strong>
+            </div>
+            <div class="weight-bar">
+              <div class="weight-fill" style="width:80%; background:var(--orange);"></div>
+            </div>
+
+            <div class="weight-label">
+              <span>🏷️ Subcategoría</span>
+              <strong>1.5×</strong>
+            </div>
+            <div class="weight-bar">
+              <div class="weight-fill" style="width:100%; background:var(--indigo);"></div>
+            </div>
+          </div>
+
+          <div class="mt-2">
+            <pre style="font-size:11.5px;"><code>total_loss = (
+  <span class="num">1.0</span> × loss_tono
+  + <span class="num">1.2</span> × loss_categoria
+  + <span class="num">1.5</span> × loss_subcategoria
+) / <span class="num">3.7</span></code></pre>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-title"><span class="card-icon icon-green">💾</span>Guardado del Modelo</div>
+          <p class="text-sm">Se guarda automáticamente el <strong>mejor checkpoint</strong> basado en el F1 macro promedio de las tres tareas en el conjunto de validación.</p>
+          <div class="mt-2 info-box success">
+            <span class="info-box-icon">✅</span>
+            <span>Artefactos guardados: <code>modelo_beto_1.pth</code>, <code>label_encoders.pkl</code>, <code>config.json</code>, <code>jerarquia.json</code></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JERARQUÍA DE CATEGORÍAS -->
+<section id="jerarquia">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Jerarquía de Categorías</h2>
+      <p>14 categorías principales con sus subcategorías. Haz clic en cada categoría para ver sus subcategorías.</p>
+    </div>
+    <div class="cat-grid" id="catGrid">
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name">Afluencia <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Alta concurrencia / mucha gente</li>
+            <li><span class="sub-dot"></span>Tráfico vehicular</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name">Ambiente <span class="cat-badge">4</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Limpieza / Orden</li>
+            <li><span class="sub-dot"></span>Temperatura / Clima</li>
+            <li><span class="sub-dot"></span>Elementos sensoriales</li>
+            <li><span class="sub-dot"></span>Comodidad y ambiente agradable</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Entretenimiento <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Variedad de actividades / amenidades</li>
+            <li><span class="sub-dot"></span>Precio de los juegos <span class="tag-new">NUEVO</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Espacio <span class="cat-badge">1</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Amplitud y diseño del espacio</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Experiencia <span class="cat-badge">4</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Diversión / experiencia positiva </li>
+            <li><span class="sub-dot"></span>Experiencia en familia o con amigos</li>
+            <li><span class="sub-dot"></span>Restricciones o aspectos negativos</li>
+            <li><span class="sub-dot"></span>Expectativas no cumplidas</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> General <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Valoración genérica </li>
+            <li><span class="sub-dot"></span>Valoración neutra o sin información</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Infraestructura <span class="cat-badge">6</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Diseño / Arquitectura / Modernidad</li>
+            <li><span class="sub-dot"></span>Remodelaciones / Mantenimiento</li>
+            <li><span class="sub-dot"></span>Baños / Servicios sanitarios</li>
+            <li><span class="sub-dot"></span>Accesos / Elevadores / Escaleras</li>
+            <li><span class="sub-dot"></span>Señalización / Ubicación de áreas</li>
+            <li><span class="sub-dot"></span>Áreas comunes / Distribución física</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Parqueo <span class="cat-badge">7</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Precio / Cobro</li>
+            <li><span class="sub-dot"></span>Disponibilidad / Capacidad</li>
+            <li><span class="sub-dot"></span>Organización / Flujo vehicular</li>
+            <li><span class="sub-dot"></span>Señalización / Ubicación</li>
+            <li><span class="sub-dot"></span>Promociones / Beneficios</li>
+            <li><span class="sub-dot"></span>Seguridad / Comodidad</li>
+            <li><span class="sub-dot"></span>Funcionamiento de máquinas / pago</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Precios <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Precios accesibles / justos</li>
+            <li><span class="sub-dot"></span>Precios altos / costosos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Preferencia <span class="cat-badge">3</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Afinidad / elección habitual</li>
+            <li><span class="sub-dot"></span>Prestigio de marca</li>
+            <li><span class="sub-dot"></span>Pérdida de preferencia / desilusión</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Seguridad <span class="cat-badge">4</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Sensación de seguridad / tranquilidad</li>
+            <li><span class="sub-dot"></span>Presencia de personal de seguridad</li>
+            <li><span class="sub-dot"></span>Condiciones de infraestructura / accidentes</li>
+            <li><span class="sub-dot"></span>Percepción de inseguridad / miedo</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Servicio <span class="cat-badge">4</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Atención y calidad del servicio</li>
+            <li><span class="sub-dot"></span>Problemas con atención o lentitud</li>
+            <li><span class="sub-dot"></span>Servicios del centro comercial</li>
+            <li><span class="sub-dot"></span>Horarios / Disponibilidad de atención</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Ubicación <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Céntrica / accesible / conveniente</li>
+            <li><span class="sub-dot"></span>Lejana / difícil acceso</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cat-item">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <div class="cat-name"> Variedad <span class="cat-badge">2</span></div>
+          <span class="cat-arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <ul class="sub-list">
+            <li><span class="sub-dot"></span>Amplia variedad de tiendas / opciones</li>
+            <li><span class="sub-dot"></span>Falta de variedad / opciones limitadas</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RESULTADOS -->
+<section id="resultados">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Resultados por Época</h2>
+      <p>Progresión del F1 score en el conjunto de validación durante las 15 épocas de entrenamiento formal.</p>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem; align-items:start;">
+      <!-- Tabla de resultados -->
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Época</th>
+                <th>F1 Tono</th>
+                <th>F1 Categoría</th>
+                <th>F1 Subcateg.</th>
+                <th>F1 Global</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:48.52%; background:var(--red);"></div></div>0.4852</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:63.13%; background:var(--orange);"></div></div>0.6313</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:47.29%; background:var(--indigo);"></div></div>0.4729</div></td>
+                <td><strong>0.5298</strong></td>
+              </tr>
+              <tr>
+                <td><strong>2</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:44.70%; background:var(--red);"></div></div>0.4470</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:75.81%; background:var(--orange);"></div></div>0.7581</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:57.21%; background:var(--indigo);"></div></div>0.5721</div></td>
+                <td><strong>0.5924</strong></td>
+              </tr>
+              <tr>
+                <td><strong>3</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:52.85%; background:var(--red);"></div></div>0.5285</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:80.80%; background:var(--orange);"></div></div>0.8080</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:62.24%; background:var(--indigo);"></div></div>0.6224</div></td>
+                <td><strong>0.6530</strong></td>
+              </tr>
+              <tr>
+                <td><strong>4</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:54.44%; background:var(--red);"></div></div>0.5444</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:83.33%; background:var(--orange);"></div></div>0.8333</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:65.96%; background:var(--indigo);"></div></div>0.6596</div></td>
+                <td><strong>0.6791</strong></td>
+              </tr>
+              <tr>
+                <td><strong>5</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:53.74%; background:var(--red);"></div></div>0.5374</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:85.69%; background:var(--orange);"></div></div>0.8569</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:69.41%; background:var(--indigo);"></div></div>0.6941</div></td>
+                <td><strong>0.6961</strong></td>
+              </tr>
+              <tr>
+                <td><strong>6</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:51.41%; background:var(--red);"></div></div>0.5141</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:84.69%; background:var(--orange);"></div></div>0.8469</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:69.51%; background:var(--indigo);"></div></div>0.6951</div></td>
+                <td><strong>0.6854</strong></td>
+              </tr>
+              <tr>
+                <td><strong>7</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:54.96%; background:var(--red);"></div></div>0.5496</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:85.26%; background:var(--orange);"></div></div>0.8526</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:73.48%; background:var(--indigo);"></div></div>0.7348</div></td>
+                <td><strong>0.7123</strong></td>
+              </tr>
+              <tr>
+                <td><strong>8</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:53.86%; background:var(--red);"></div></div>0.5386</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.17%; background:var(--orange);"></div></div>0.8617</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:71.16%; background:var(--indigo);"></div></div>0.7116</div></td>
+                <td><strong>0.7040</strong></td>
+              </tr>
+              <tr>
+                <td><strong>9</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:51.28%; background:var(--red);"></div></div>0.5128</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.67%; background:var(--orange);"></div></div>0.8667</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:74.49%; background:var(--indigo);"></div></div>0.7449</div></td>
+                <td><strong>0.7082</strong></td>
+              </tr>
+              <tr>
+                <td><strong>10</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:53.15%; background:var(--red);"></div></div>0.5315</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.94%; background:var(--orange);"></div></div>0.8694</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:75.41%; background:var(--indigo);"></div></div>0.7541</div></td>
+                <td><strong>0.7183</strong></td>
+              </tr>
+              <tr class="best-epoch">
+                <td><strong>11 ★</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:54.27%; background:var(--red);"></div></div><strong>0.5427</strong></div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:87.23%; background:var(--orange);"></div></div><strong>0.8723</strong></div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:76.34%; background:var(--indigo);"></div></div><strong>0.7634</strong></div></td>
+                <td><strong style="color:var(--green);">0.7261 ★</strong></td>
+              </tr>
+              <tr>
+                <td><strong>12</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:51.03%; background:var(--red);"></div></div>0.5103</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:87.41%; background:var(--orange);"></div></div>0.8741</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:76.62%; background:var(--indigo);"></div></div>0.7662</div></td>
+                <td><strong>0.7169</strong></td>
+              </tr>
+              <tr>
+                <td><strong>13</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:54.62%; background:var(--red);"></div></div>0.5462</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.97%; background:var(--orange);"></div></div>0.8697</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:76.19%; background:var(--indigo);"></div></div>0.7619</div></td>
+                <td><strong>0.7260</strong></td>
+              </tr>
+              <tr>
+                <td><strong>14</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:52.62%; background:var(--red);"></div></div>0.5262</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.57%; background:var(--orange);"></div></div>0.8657</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:75.84%; background:var(--indigo);"></div></div>0.7584</div></td>
+                <td><strong>0.7168</strong></td>
+              </tr>
+              <tr>
+                <td><strong>15</strong></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:52.62%; background:var(--red);"></div></div>0.5262</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:86.57%; background:var(--orange);"></div></div>0.8657</div></td>
+                <td><div class="f1-bar-wrap"><div class="f1-bar"><div class="f1-fill" style="width:75.84%; background:var(--indigo);"></div></div>0.7584</div></td>
+                <td><strong>0.7168</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm mt-1">★ Mejor checkpoint guardado (época 11). Categoría F1 alcanza 0.8723 — la tarea más sólida.</p>
+      </div>
+
+      <!-- Análisis -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card" style="border-left:3px solid var(--green);">
+          <div class="card-title c-green">Categoría — Mejor tarea</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--green); letter-spacing:-1px;">0.8723</div>
+          <p class="text-sm mt-1">Mejora dramáticamente en épocas 1-5 y se estabiliza. El modelo aprende rápido a distinguir las 14 categorías principales.</p>
+        </div>
+
+        <div class="card" style="border-left:3px solid var(--indigo);">
+          <div class="card-title c-indigo"> Subcategoría — Mejora continua</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--indigo); letter-spacing:-1px;">0.7634</div>
+          <p class="text-sm mt-1">Mejora sostenida hasta la época 11. Las 46 clases finas se benefician del entrenamiento completo de 15 épocas.</p>
+        </div>
+
+        <div class="card" style="border-left:3px solid var(--red);">
+          <div class="card-title c-red">Tono — Tarea más desafiante</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--red); letter-spacing:-1px;">0.5427</div>
+          <p class="text-sm mt-1">El tono es subjetivo y contextual. Se estabiliza alrededor de 0.51-0.55. La ambigüedad del español lo hace difícil.</p>
+        </div>
+
+        <div class="info-box success">
+          <span class="info-box-icon">✅</span>
+          <span><strong>Entrenamiento formal completado.</strong> 15 épocas finalizadas. Mejor modelo en época 11 con F1 global = 0.7261. Guardado en <code>modelos/modelo_completo.pth</code>.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INFERENCIA -->
+<section id="inferencia">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <h2>Pipeline de Inferencia</h2>
+      <p>Proceso paso a paso para clasificar un nuevo comentario con el modelo entrenado.</p>
+    </div>
+
+    <div class="pipe-flow" style="margin-bottom:2rem;">
+      <div class="pipe-step">
+        <div class="pipe-step-num">1</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title">Texto entrada</div>
+          <div class="pipe-step-desc">Comentario crudo en español</div>
+        </div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-step-num">2</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title">Tokenización</div>
+          <div class="pipe-step-desc">BETO tokenizer, max 128 tokens</div>
+        </div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-step-num">3</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title">Keyword Boost</div>
+          <div class="pipe-step-desc">Calcular tensores de refuerzo</div>
+        </div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-step-num">4</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title">Forward Pass</div>
+          <div class="pipe-step-desc">BETO + Pooling + 3 cabezas</div>
+        </div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <div class="pipe-step-num">5</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title">Softmax + Máscara</div>
+          <div class="pipe-step-desc">Restricción jerárquica</div>
+        </div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:var(--green); background:var(--green-pale);">
+        <div class="pipe-step-num" style="background:var(--green);">6</div>
+        <div class="pipe-step-body">
+          <div class="pipe-step-title" style="color:var(--green);">Predicciones</div>
+          <div class="pipe-step-desc">Tono + Categoría + Subcategoría</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:1.5rem; align-items:start;">
+      <div>
+        <div class="card">
+          <div class="card-title">Código de Inferencia</div>
+          <pre><code><span class="fn">predict</span>(
+  text = <span class="str">"El parqueo está muy caro"</span>,
+  model = model,
+  tokenizer = tokenizer,
+  label_encoders = encoders,
+  hierarchy_mask = h_mask,
+  keyword_rules = kw_rules,
+  jerarquia = jerarquia,
+  boost_sub = <span class="num">2.0</span>,
+  boost_cat = <span class="num">1.5</span>,
+  device = device
+)</code></pre>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-title">Salida del modelo</div>
+          <pre><code>{
+  <span class="str">"tono"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Negativo"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.872</span>,
+    <span class="str">"top3"</span>: [
+      [<span class="str">"Negativo"</span>, <span class="num">0.872</span>],
+      [<span class="str">"Neutro"</span>, <span class="num">0.109</span>],
+      [<span class="str">"Positivo"</span>, <span class="num">0.019</span>]
+    ]
+  },
+  <span class="str">"categoria"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Parqueo"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.943</span>
+  },
+  <span class="str">"subcategoria"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Precio / Cobro"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.891</span>
+  },
+  <span class="str">"keywords_matched"</span>: [<span class="str">"Precio / Cobro"</span>]
+}</code></pre>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+        <div class="card">
+          <div class="card-title">Sistema de Keywords</div>
+          <p class="text-sm">Antes del forward pass, el texto normalizado se compara contra reglas de <code>keywords_NPS.txt</code>. Si hay coincidencia, se añaden tensores de boost a los logits.</p>
+          <div class="mt-2">
+            <pre style="font-size:11px;"><code><span class="cm"># Regla simple:</span>
+<span class="str">"parqueo caro"</span> → subcategoría boost
+
+<span class="cm"># Regla compuesta (AND):</span>
+(<span class="str">"precio"</span>, <span class="str">"juegos"</span>) → <span class="kw">ambas</span> deben existir
+
+<span class="cm"># Efecto:</span>
+logit_sub[idx_precio_parqueo] += <span class="num">2.0</span>
+logit_cat[idx_parqueo] += <span class="num">1.5</span></code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Restricción Jerárquica</div>
+          <p class="text-sm">El enmascaramiento jerárquico garantiza que la subcategoría predicha siempre pertenezca a la categoría predicha. Las inválidas se bloquean con <code>-1e4</code> antes del softmax.</p>
+          <div class="mt-2 grid-2" style="gap:.5rem;">
+            <div style="background:var(--green-pale); border-radius:8px; padding:.75rem; font-size:12px; color:#065f46;">
+              <strong>✓ Válido:</strong><br>
+              Categoría: Parqueo<br>
+              Subcategoría: Precio / Cobro
+            </div>
+            <div style="background:var(--red-pale); border-radius:8px; padding:.75rem; font-size:12px; color:#991b1b;">
+              <strong>✗ Bloqueado:</strong><br>
+              Categoría: Parqueo<br>
+              Subcategoría: Limpieza
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Normalización de Texto</div>
+          <p class="text-sm">Para el matching de keywords, el texto se normaliza antes de comparar:</p>
+          <div class="mt-1">
+            <pre style="font-size:11px;"><code><span class="str">"El Parquéo está MUY Caro!"</span>
+→ lowercase: <span class="str">"el parqueo está muy caro!"</span>
+→ NFD + remove accents:
+   <span class="str">"el parqueo esta muy caro!"</span>
+→ check keywords ✓</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCCIÓN -->
+<section id="produccion">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-number">7</div>
+      <h2>Flujo en Producción <code style="font-size:14px; font-weight:500; color:var(--text-muted);">produccion.py</code></h2>
+      <p>Cómo funciona el sistema cuando clasifica comentarios reales: arquitectura híbrida BETO + GPT-4o-mini, procesamiento de Excel y lógica de saltar filas ya procesadas.</p>
+    </div>
+
+    <!-- Arquitectura híbrida -->
+    <div class="info-box warning" style="margin-bottom:2rem;">
+      <span class="info-box-icon">⚠️</span>
+      <span><strong>El Tono en producción NO lo predice BETO.</strong> Lo predice <strong>GPT-4o-mini</strong> vía OpenAI API. BETO solo predice Categoría y Subcategoría. El tono del entrenamiento existe pero es sobreescrito en producción por el LLM.</span>
+    </div>
+
+    <!-- Diagrama flujo producción -->
+    <div class="arch-flow" style="margin-bottom:2rem;">
+      <div class="arch-block" style="max-width:800px;">
+
+        <div class="arch-step" style="border-color:#c7d2fe; background:#eef2ff;">
+          <div class="arch-step-icon" style="background:#c7d2fe;">📊</div>
+          <div class="arch-step-body">
+            <div class="arch-step-title">Excel de entrada</div>
+            <div class="arch-step-desc">Archivo <code>.xlsx</code> con columna <em>"¿Por qué has dado esa calificación?"</em></div>
+          </div>
+          <span class="arch-step-dim">openpyxl</span>
+        </div>
+        <div class="arch-arrow">↓</div>
+
+        <div class="arch-step" style="border-color:#a5b4fc;">
+          <div class="arch-step-icon" style="background:#eef2ff;">🔍</div>
+          <div class="arch-step-body">
+            <div class="arch-step-title">Detectar / crear columnas de resultado</div>
+            <div class="arch-step-desc">Busca "Tono", "Categoría", "Subcategoría", "Confianza Subcategoría". Las crea al final si no existen.</div>
+          </div>
+          <span class="arch-step-dim">header_row scan</span>
+        </div>
+        <div class="arch-arrow">↓</div>
+
+        <div class="arch-step" style="border-color:#a5b4fc;">
+          <div class="arch-step-icon" style="background:#fde68a;">⏭️</div>
+          <div class="arch-step-body">
+            <div class="arch-step-title">¿Ya tiene predicción?</div>
+            <div class="arch-step-desc">Si la celda de Tono ya tiene valor → omite la fila. Permite reanudar sin reprocesar.</div>
+          </div>
+          <span class="arch-step-dim">checkpoint por fila</span>
+        </div>
+        <div class="arch-arrow">↓</div>
+
+        <!-- Split en dos ramas -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.75rem; width:100%;">
+          <div class="arch-step" style="flex-direction:column; text-align:center; gap:.5rem; border-color:#a7f3d0; background:#ecfdf5;">
+            <div class="arch-step-icon" style="background:#a7f3d0; width:36px; height:36px; font-size:16px; margin:0 auto;">🧠</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">BETO</div>
+              <div class="arch-step-desc">Predice <strong>Categoría</strong> y <strong>Subcategoría</strong> con keyword boost y máscara jerárquica</div>
+            </div>
+          </div>
+          <div class="arch-step" style="flex-direction:column; text-align:center; gap:.5rem; border-color:#fca5a5; background:#fef2f2;">
+            <div class="arch-step-icon" style="background:#fecaca; width:36px; height:36px; font-size:16px; margin:0 auto;">🤖</div>
+            <div class="arch-step-body">
+              <div class="arch-step-title">GPT-4o-mini</div>
+              <div class="arch-step-desc">Predice el <strong>Tono</strong> (Positivo / Negativo / Neutral) mediante la OpenAI API</div>
+            </div>
+          </div>
+        </div>
+        <div class="arch-arrow">↓</div>
+
+        <div class="arch-step" style="border-color:#6ee7b7; background:#ecfdf5;">
+          <div class="arch-step-icon" style="background:#a7f3d0;">💾</div>
+          <div class="arch-step-body">
+            <div class="arch-step-title">Escribir y guardar Excel</div>
+            <div class="arch-step-desc">Escribe Tono, Categoría, Subcategoría y Confianza en las celdas correspondientes. Guarda el archivo en disco tras procesar todas las filas.</div>
+          </div>
+          <span class="arch-step-dim">wb.save()</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Detalle de componentes -->
+    <div class="grid-2" style="gap:1.5rem; align-items:start;">
+
+      <!-- GPT-4o-mini para el tono -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+
+        <div class="card" style="border-left:3px solid var(--red);">
+          <div class="card-title"><span class="card-icon icon-red">🤖</span>Clasificación de Tono — GPT-4o-mini</div>
+          <p class="text-sm">En producción el tono se delega completamente a GPT-4o-mini. El prompt enviado es directo y fuerza una respuesta de una sola palabra.</p>
+          <div class="mt-2">
+            <pre style="font-size:11px;"><code><span class="cm"># Prompt enviado a GPT-4o-mini por fila:</span>
+<span class="str">"Lee este texto '...' quiero que me digas
+si tiene tonalidad positiva o negativa,
+puedes responder 'Positivo' o 'Negativo',
+'Neutral', no respondas nada mas"</span>
+
+<span class="cm"># Modelo usado:</span>
+MODEL_NAME = <span class="str">"gpt-4o-mini"</span>
+
+<span class="cm"># Credenciales desde .env:</span>
+API_KEY = os.getenv(<span class="str">"OPENAI_API_KEY"</span>)</code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-icon icon-orange">📋</span>Modos de uso disponibles</div>
+          <div class="mt-1">
+            <div style="display:flex; flex-direction:column; gap:.5rem;">
+              <div style="background:var(--bg2); border-radius:8px; padding:.75rem;">
+                <div style="font-weight:700; font-size:13px; margin-bottom:3px;">predecir(texto, ctx)</div>
+                <div style="font-size:12px; color:var(--text-muted);">Un solo comentario → dict con predicciones, confianza y top3 para las tres tareas</div>
+              </div>
+              <div style="background:var(--bg2); border-radius:8px; padding:.75rem;">
+                <div style="font-weight:700; font-size:13px; margin-bottom:3px;">predecir_lista(oraciones, ctx)</div>
+                <div style="font-size:12px; color:var(--text-muted);">Lista de textos → lista de dicts. Imprime progreso [i/n] mientras procesa</div>
+              </div>
+              <div style="background:var(--bg2); border-radius:8px; padding:.75rem;">
+                <div style="font-weight:700; font-size:13px; margin-bottom:3px;">predecir_excel(excel_path, ctx)</div>
+                <div style="font-size:12px; color:var(--text-muted);">Procesa todo un Excel, usa GPT para el tono y guarda resultados en el mismo archivo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Salida y carga del modelo -->
+      <div style="display:flex; flex-direction:column; gap:1rem;">
+
+        <div class="card">
+          <div class="card-title"><span class="card-icon icon-indigo">📦</span>Carga del modelo — <code>cargar_modelo()</code></div>
+          <p class="text-sm">Lee el checkpoint <code>modelos/modelo_completo.pth</code> que empaqueta todo lo necesario para inferencia.</p>
+          <div class="mt-2">
+            <pre style="font-size:11px;"><code>checkpoint = torch.load(<span class="str">"modelo_completo.pth"</span>)
+
+<span class="cm"># Contiene:</span>
+checkpoint[<span class="str">"model_state_dict"</span>]   <span class="cm"># pesos</span>
+checkpoint[<span class="str">"model_config"</span>]       <span class="cm"># num clases, dropout…</span>
+checkpoint[<span class="str">"label_encoders"</span>]     <span class="cm"># tono / cat / subcat</span>
+checkpoint[<span class="str">"jerarquia"</span>]          <span class="cm"># cat → subcats</span>
+checkpoint[<span class="str">"hierarchy_mask"</span>]     <span class="cm"># tensor de máscara</span>
+checkpoint[<span class="str">"keyword_rules"</span>]      <span class="cm"># reglas boost</span>
+checkpoint[<span class="str">"boost_config"</span>]       <span class="cm"># boost_sub=2.0, cat=1.5</span>
+
+model.eval()  <span class="cm"># modo inferencia</span></code></pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-icon icon-green">📤</span>Salida de <code>predecir()</code></div>
+          <p class="text-sm">Devuelve un dict con predicción, confianza y top 3 para cada tarea, más las keywords que hicieron match.</p>
+          <div class="mt-2">
+            <pre style="font-size:11px;"><code>{
+  <span class="str">"tono"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Negativo"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.8720</span>,
+    <span class="str">"top3"</span>: [...]
+  },
+  <span class="str">"categoria"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Parqueo"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.9430</span>,
+    <span class="str">"top3"</span>: [...]
+  },
+  <span class="str">"subcategoria"</span>: {
+    <span class="str">"prediccion"</span>: <span class="str">"Precio / Cobro"</span>,
+    <span class="str">"confianza"</span>: <span class="num">0.8910</span>,
+    <span class="str">"top3"</span>: [...]
+  },
+  <span class="str">"keywords_matched"</span>: [<span class="str">"Precio / Cobro"</span>]
+}</code></pre>
+          </div>
+          <div class="mt-2 info-box info">
+            <span class="info-box-icon">💡</span>
+            <span>En el Excel solo se escriben: Tono (de GPT), Categoría, Subcategoría y Confianza Subcategoría.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Columnas Excel -->
+    <div class="card mt-3">
+      <div class="card-title"><span class="card-icon icon-cyan">📊</span>Columnas escritas en el Excel de salida</div>
+      <div class="table-wrap mt-2">
+        <table>
+          <thead>
+            <tr>
+              <th>Columna</th>
+              <th>Fuente</th>
+              <th>Ejemplo</th>
+              <th>Notas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tono</strong></td>
+              <td><span style="background:var(--red-pale); color:var(--red); font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px;">GPT-4o-mini</span></td>
+              <td class="mono">Negativo</td>
+              <td class="text-sm">Puede ser Positivo, Negativo o Neutral</td>
+            </tr>
+            <tr>
+              <td><strong>Categoría</strong></td>
+              <td><span style="background:var(--green-pale); color:var(--green); font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px;">BETO</span></td>
+              <td class="mono">Parqueo</td>
+              <td class="text-sm">14 categorías posibles</td>
+            </tr>
+            <tr>
+              <td><strong>Subcategoría</strong></td>
+              <td><span style="background:var(--green-pale); color:var(--green); font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px;">BETO</span></td>
+              <td class="mono">Precio / Cobro</td>
+              <td class="text-sm">Solo subcategorías válidas para la categoría predicha</td>
+            </tr>
+            <tr>
+              <td><strong>Confianza Subcategoría</strong></td>
+              <td><span style="background:var(--green-pale); color:var(--green); font-size:11px; font-weight:700; padding:2px 8px; border-radius:4px;">BETO</span></td>
+              <td class="mono">0.8910</td>
+              <td class="text-sm">Probabilidad softmax de la subcategoría predicha</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+
+    <!-- Autoría y Modelo -->
+    <div>
+      <h4>Hecho por</h4>
+      <p>María José Villafuerte Arredondo<br>villafuerte.mariajose046@gmail.com</p>
+      <h4 style="margin-top:2rem;">Modelo</h4>
+
+      <p>BETO Multi-Tarea v1.0<br>Clasificador NPS para comentarios de centro comercial<br>Predice Tono · Categoría · Subcategoría simultáneamente</p>
+    </div>
+
+    <!-- Stack Tecnológico -->
+    <div>
+      <h4>Stack Tecnológico</h4>
+      <div style="margin-top:.5rem;">
+        <span class="footer-pill">Transformers</span>
+        <span class="footer-pill">PyTorch</span>
+        <span class="footer-pill">Python 3</span>
+        <span class="footer-pill">scikit-learn</span>
+        <span class="footer-pill">BETO</span>
+      </div>
+    </div>
+
+    <!-- Dataset -->
+    <div>
+      <h4>Dataset</h4>
+      <p>
+        Registros: 1,345 comentarios<br>
+        Archivo: <code style="font-family:'JetBrains Mono',monospace; font-size:12px;">data/data_revisada/revisados.xlsx</code><br>
+        Generado: Marzo 2026
+      </p>
+    </div>
+
+  </div>
+</footer>
+
+<script>
+  function toggleCat(header) {
+    const item = header.parentElement;
+    item.classList.toggle('open');
+  }
+</script>
+</body>
+</html>

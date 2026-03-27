@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BETO Clasificador NPS — Guía Técnica Completa</title>
+<style>
+  :root {
+    --azul: #1a73e8;
+    --azul-oscuro: #0d47a1;
+    --verde: #34a853;
+    --naranja: #fa7b17;
+    --rojo: #ea4335;
+    --morado: #7c4dff;
+    --gris: #f8f9fa;
+    --gris-borde: #dee2e6;
+    --texto: #202124;
+    --texto-suave: #5f6368;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    scroll-behavior: smooth;
+  }
+
+  /* ── BARRA LATERAL ───────────────────────────────────────────── */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    overflow-y: auto;
+    z-index: 100;
+    padding: 20px 0;
+  }
+
+  #sidebar h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #8b949e;
+    padding: 0 20px 12px;
+    border-bottom: 1px solid #30363d;
+    margin-bottom: 8px;
+  }
+
+  #sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: #8b949e;
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  #sidebar a:hover, #sidebar a.active {
+    background: #1f2937;
+    color: #e6edf3;
+    border-left-color: #1a73e8;
+  }
+
+  #sidebar a .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  /* ── CONTENIDO PRINCIPAL ─────────────────────────────────────── */
+  #main {
+    margin-left: 260px;
+    padding: 48px 56px;
+    max-width: 1100px;
+  }
+
+  /* ── SECCIONES ───────────────────────────────────────────────── */
+  section {
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .icon-blue { background: #0d2137; color: #58a6ff; }
+  .icon-green { background: #0d2116; color: #3fb950; }
+  .icon-orange { background: #1f1200; color: #f0883e; }
+  .icon-purple { background: #130d23; color: #bc8cff; }
+  .icon-red { background: #2d1117; color: #ff7b72; }
+  .icon-yellow { background: #1f1700; color: #e3b341; }
+  .icon-cyan { background: #051d1d; color: #39d353; }
+
+  h1.page-title {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #58a6ff, #bc8cff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    color: #8b949e;
+    font-size: 16px;
+    margin-bottom: 40px;
+  }
+
+  h2.sec-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e6edf3;
+  }
+
+  h3 { font-size: 17px; font-weight: 600; color: #cdd9e5; margin: 24px 0 10px; }
+  p { line-height: 1.75; color: #cdd9e5; margin-bottom: 14px; font-size: 15px; }
+
+  /* ── CARDS ───────────────────────────────────────────────────── */
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #58a6ff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── GRID ────────────────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+  /* ── BADGES ──────────────────────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-blue { background: #0d2137; color: #58a6ff; border: 1px solid #1f6feb; }
+  .badge-green { background: #0d2116; color: #3fb950; border: 1px solid #238636; }
+  .badge-orange { background: #1f1200; color: #f0883e; border: 1px solid #9e6a03; }
+  .badge-purple { background: #130d23; color: #bc8cff; border: 1px solid #6e40c9; }
+  .badge-red { background: #2d1117; color: #ff7b72; border: 1px solid #b62324; }
+
+  /* ── CÓDIGO ──────────────────────────────────────────────────── */
+  pre {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 12px 0;
+    font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  }
+
+  code {
+    background: #1f2937;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #79c0ff;
+    font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  }
+
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .st { color: #a5d6ff; }
+  .nm { color: #f0883e; }
+  .cl { color: #ffa657; }
+
+  /* ── DIAGRAMA ARQUITECTURA ───────────────────────────────────── */
+  .arch-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    overflow-x: auto;
+    padding: 10px 0;
+  }
+
+  .arch-box {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+    min-width: 120px;
+    flex-shrink: 0;
+  }
+
+  .arch-box .label { font-size: 11px; color: #8b949e; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .arch-box .name { font-size: 14px; font-weight: 700; color: #e6edf3; }
+  .arch-box .dim { font-size: 11px; color: #58a6ff; margin-top: 4px; }
+
+  .arch-box.bert { border-color: #1f6feb; background: #0d2137; }
+  .arch-box.pool { border-color: #6e40c9; background: #130d23; }
+  .arch-box.head-t { border-color: #238636; background: #0d2116; }
+  .arch-box.head-c { border-color: #9e6a03; background: #1f1700; }
+  .arch-box.head-s { border-color: #b62324; background: #2d1117; }
+
+  .arch-arrow {
+    width: 36px;
+    text-align: center;
+    color: #30363d;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .arch-split {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ── TABLAS ──────────────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    margin: 16px 0;
+  }
+
+  th {
+    background: #1f2937;
+    color: #8b949e;
+    font-weight: 600;
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid #21262d;
+    color: #cdd9e5;
+  }
+
+  tr:hover td { background: #1c2128; }
+
+  /* ── LLAMADAS ────────────────────────────────────────────────── */
+  .callout {
+    border-left: 3px solid;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+  }
+
+  .callout-blue { border-color: #1f6feb; background: #0d2137; color: #cdd9e5; }
+  .callout-green { border-color: #238636; background: #0d2116; color: #cdd9e5; }
+  .callout-orange { border-color: #9e6a03; background: #1f1700; color: #cdd9e5; }
+  .callout-purple { border-color: #6e40c9; background: #130d23; color: #cdd9e5; }
+
+  /* ── BARRA DE PROGRESO (métricas) ────────────────────────────── */
+  .metric-bar { margin-bottom: 14px; }
+  .metric-bar .label { display: flex; justify-content: space-between; font-size: 13px; color: #8b949e; margin-bottom: 5px; }
+  .metric-bar .value { font-weight: 700; color: #e6edf3; }
+  .bar { height: 8px; background: #21262d; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .bar-blue { background: linear-gradient(90deg,#1a73e8,#58a6ff); }
+  .bar-green { background: linear-gradient(90deg,#238636,#3fb950); }
+  .bar-purple { background: linear-gradient(90deg,#6e40c9,#bc8cff); }
+  .bar-orange { background: linear-gradient(90deg,#9e6a03,#f0883e); }
+
+  /* ── STAT CARDS ──────────────────────────────────────────────── */
+  .stat-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .stat-num { font-size: 32px; font-weight: 700; background: linear-gradient(135deg,#58a6ff,#bc8cff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .stat-label { font-size: 13px; color: #8b949e; margin-top: 4px; }
+
+  /* ── FORMULA BOX ─────────────────────────────────────────────── */
+  .formula {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 17px;
+    color: #f0883e;
+    font-family: 'Cascadia Code','Consolas',monospace;
+    margin: 14px 0;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── TIMELINE ────────────────────────────────────────────────── */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 6px; bottom: 6px;
+    width: 2px;
+    background: #30363d;
+  }
+
+  .timeline-item { position: relative; margin-bottom: 24px; }
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #1a73e8;
+    border: 2px solid #0d1117;
+  }
+
+  .timeline-item h4 { font-size: 14px; font-weight: 700; color: #58a6ff; margin-bottom: 6px; }
+  .timeline-item p { font-size: 14px; color: #8b949e; margin: 0; }
+
+  /* ── KEYWORD PILL ────────────────────────────────────────────── */
+  .kw-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1f2937;
+    border: 1px solid #30363d;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    color: #cdd9e5;
+    margin: 4px;
+  }
+
+  .kw-pill .cat { font-size: 11px; color: #8b949e; }
+
+  /* ── SEPARADOR ───────────────────────────────────────────────── */
+  hr { border: none; border-top: 1px solid #21262d; margin: 40px 0; }
+
+  /* ── SCROLLBAR ───────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0d1117; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .arch-flow { flex-direction: column; }
+    .arch-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ────────────── BARRA LATERAL ────────────── -->
+<nav id="sidebar">
+  <h2>Navegación</h2>
+  <a href="#intro" class="active"><span class="icon"></span> Introducción</a>
+  <a href="#beto"><span class="icon"></span> ¿Qué es BETO?</a>
+  <a href="#transformers"><span class="icon"></span> Transformers & Atención</a>
+  <a href="#arquitectura"><span class="icon"></span> Arquitectura del modelo</a>
+  <a href="#redes"><span class="icon"></span> Redes neuronales</a>
+  <a href="#relu"><span class="icon"></span> Función ReLU</a>
+  <a href="#dropout"><span class="icon"></span> Dropout</a>
+  <a href="#entrenamiento"><span class="icon"></span> Entrenamiento</a>
+  <a href="#mejoras"><span class="icon"></span> Las 4 Mejoras</a>
+  <a href="#focal"><span class="icon"></span> Focal Loss</a>
+  <a href="#stratified"><span class="icon"></span> Stratified Split</a>
+  <a href="#pesos"><span class="icon"></span> Class Weights</a>
+  <a href="#attnpool"><span class="icon"></span> Attention Pooling</a>
+  <a href="#keywords"><span class="icon"></span> Keywords & Boost</a>
+  <a href="#jerarquia"><span class="icon"></span> Jerarquía</a>
+  <a href="#metricas"><span class="icon"></span> Métricas</a>
+  <a href="#produccion"><span class="icon"></span> Producción</a>
+  <a href="#flujo"><span class="icon"></span> Flujo completo</a>
+</nav>
+
+<!-- ────────────── CONTENIDO ────────────── -->
+<main id="main">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h1 class="page-title">Clasificador NPS con BETO</h1>
+    <p class="page-subtitle">Guía técnica completa — desde la neurona hasta la línea de producción</p>
+
+    <div class="grid-4">
+      <div class="stat-card">
+        <div class="stat-num">1,048</div>
+        <div class="stat-label">Comentarios de entrenamiento</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Tareas simultáneas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">14</div>
+        <div class="stat-label">Categorías</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">46</div>
+        <div class="stat-label">Subcategorías</div>
+      </div>
+    </div>
+
+    <div class="callout callout-blue" style="margin-top:24px;">
+      <strong>¿Qué hace este sistema?</strong><br>
+      Toma un comentario libre de un cliente del centro comercial (escrito en español)
+      y predice tres cosas al mismo tiempo: el <strong>tono</strong> (positivo/negativo/neutro),
+      la <strong>categoría</strong> principal del comentario (ej. "Parqueo", "Servicio", "Ambiente")
+      y la <strong>subcategoría</strong> específica (ej. "Precio del parqueo", "Atención al cliente").
+    </div>
+
+    <div class="grid-3" style="margin-top:20px;">
+      <div class="card">
+        <div class="card-title">🎭 Tono</div>
+        <p>Positivo, Negativo o Neutro. Refleja la emoción general del comentario.</p>
+        <span class="badge badge-green">3 clases</span>
+      </div>
+      <div class="card">
+        <div class="card-title">📂 Categoría</div>
+        <p>El área del centro comercial a la que se refiere el comentario.</p>
+        <span class="badge badge-orange">14 clases</span>
+      </div>
+      <div class="card">
+        <div class="card-title">🏷️ Subcategoría</div>
+        <p>El aspecto específico dentro de esa categoría.</p>
+        <span class="badge badge-red">46 clases</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BETO -->
+  <section id="beto">
+    <div class="section-header">
+      <div class="section-icon icon-blue"></div>
+      <h2 class="sec-title">¿Qué es BETO?</h2>
+    </div>
+
+    <p>
+      <strong>BETO</strong> (Bidirectional Encoder Representations from Transformers en español)
+      es la versión hispanohablante de <strong>BERT</strong>, desarrollada por el
+      <em>Departamento de Ciencias de la Computación de la Universidad de Chile (DCC UChile)</em>.
+      Su nombre completo en Hugging Face es
+      <code> dccuchile/bert-base-spanish-wwm-cased<a href="https://huggingface.co/dccuchile/bert-base-spanish-wwm-cased">link</a></code>.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🌍 ¿Por qué BETO y no BERT en inglés?</div>
+        <p>
+          BERT original fue entrenado principalmente con texto en inglés (Wikipedia EN + BookCorpus).
+          BETO fue pre-entrenado con <strong>3,000 millones de palabras en español</strong>
+          (Wikipedia ES, noticias, textos legales), lo que le permite entender:
+        </p>
+        <ul style="padding-left:18px;color:#cdd9e5;font-size:14px;line-height:2;">
+          <li>Tildes y caracteres especiales (ñ, á, é, í, ó, ú)</li>
+          <li>Regionalismos de América Latina</li>
+          <li>Jerga de centros comerciales en español</li>
+          <li>Sensible a mayúsculas (<em>cased</em>)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">📐 Tamaño del modelo</div>
+
+<h3>Parámetros y Capas en Modelos de ML</h3>
+
+<h4>Parámetro</h4>
+<p>Es simplemente un número que el modelo aprende durante el entrenamiento.</p>
+<p>Cada conexión entre neuronas tiene un peso (parámetro). Con 110 millones de parámetros, el modelo tiene 110 millones de números que se van ajustando para aprender a clasificar texto.</p>
+
+<h4>Capa (Layer)</h4>
+<p>Es un grupo de operaciones que transforma los datos de entrada en una salida.</p>
+
+<pre>Texto → [Capa 1] → [Capa 2] → ... → [Capa 12] → Clasificación</pre>
+
+<p>Cada capa recibe los vectores de la capa anterior, los transforma (aplicando los pesos que aprendió) y los pasa a la siguiente. Cada capa entiende el texto a un nivel más abstracto:</p>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>Capas bajas (1-4)</th>
+      <th>Capas medias (5-8)</th>
+      <th>Capas altas (9-12)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Gramática, morfología</td>
+      <td>Relaciones entre palabras</td>
+      <td>Semántica, intención</td>
+    </tr>
+    <tr>
+      <td>"parqueo" es sustantivo</td>
+      <td>"caro" modifica a "parqueo"</td>
+      <td>El comentario es una queja de precio</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>La conexión:</strong> más capas = más parámetros = más capacidad de entender cosas complejas, pero más lento y necesita más datos para aprender bien.</p>        <table>
+          <tr><th>Parámetro</th><th>Valor</th></tr>
+          <tr><td>Capas Transformer</td><td>12</td></tr>
+          <tr><td>Cabezas de atención</td><td>12</td></tr>
+          <tr><td>Dimensión oculta</td><td>768</td></tr>
+          <tr><td>Dimensión intermedia (FFN)</td><td>3,072</td></tr>
+          <tr><td>Parámetros totales</td><td>~110 millones</td></tr>
+          <tr><td>Vocabulario</td><td>~31,000 tokens ES</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <h3>El concepto de Pre-entrenamiento</h3>
+    <p>
+      BETO fue pre-entrenado en dos tareas sin supervisión humana:
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">MLM — Masked Language Modeling</div>
+        <p>
+          Se enmascara el 15% de las palabras de una oración y el modelo aprende a predecirlas.
+          Ejemplo:
+        </p>
+        <pre><code><span class="cm">Entrada:</span>  El parqueo está muy [MASK]
+<span class="cm">Objetivo:</span> El parqueo está muy lleno</code></pre>
+        <p>Esto obliga al modelo a entender el contexto de ambos lados de la palabra.</p>
+        <p>self.bert = BertModel.from_pretrained("dccuchile/bert-base-spanish-wwm-cased")
+</p>
+      </div>
+      <div class="card">
+        <div class="card-title">NSP — Next Sentence Prediction</div>
+        <p>
+          El modelo aprende si dos oraciones son consecutivas o no. Ejemplo:
+        </p>
+        <pre><code><span class="cm">A:</span> El servicio fue excelente.
+<span class="cm">B:</span> Volvería sin duda.
+<span class="nm">→ SÍ son consecutivas (50% de los casos)</span>
+
+<span class="cm">A:</span> El parqueo está lleno.
+<span class="cm">B:</span> Los sábados hay más gente.
+<span class="nm">→ NO son consecutivas (50% de los casos)</span></code></pre>
+      </div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>Analogía simple:</strong> BETO es como un estudiante que leyó millones de páginas
+      en español antes de que le pidiéramos que clasifique los comentarios del centro comercial.
+      Ya sabe español perfectamente; solo le enseñamos a hacer <em>nuestra tarea específica</em>
+      (fine-tuning).
+    </div>
+  </section>
+
+  <!-- TRANSFORMERS -->
+  <section id="transformers">
+    <div class="section-header">
+      <div class="section-icon icon-purple"></div>
+      <h2 class="sec-title">Transformers y Mecanismo de Atención</h2>
+    </div>
+
+    <p>
+      Los <strong>Transformers</strong> son la arquitectura que hace funcionar a BETO.
+      Su innovación clave es el <strong>mecanismo de atención</strong>:
+      en lugar de leer palabras de izquierda a derecha (como una RNN),
+      el Transformer mira <em>toda la oración a la vez</em> y aprende
+      qué palabras son más importantes entre sí.
+    </p>
+    
+<p>Para cada palabra, pregunta: ¿qué otras palabras de esta oración me importan?</p>
+
+<p><strong>"El parqueo caro arruinó mi visita"</strong></p>
+
+<p>Cuando procesa "arruinó":</p>
+
+<pre>
+  → mira "parqueo"  con 80% de atención
+  → mira "caro"     con 75% de atención
+  → mira "visita"   con 60% de atención
+  → mira "El"       con  5% de atención
+</pre>
+
+<p>Esto se repite en 12 capas, cada una refinando más el entendimiento.</p>
+
+
+    <div class="card">
+      <div class="card-title">🔍 ¿Cómo funciona la Auto-Atención? (Self-Attention)</div>
+      <p>Para cada palabra, el modelo calcula tres vectores:</p>
+      <div class="grid-3">
+        <div style="padding:14px;background:#0d1117;border-radius:8px;text-align:center;">
+          <div style="font-size:24px;margin-bottom:8px;">❓</div>
+          <strong style="color:#58a6ff;">Query (Q)</strong>
+          <p style="font-size:13px;margin-top:6px;">"¿Qué información busco?"</p>
+        </div>
+        <div style="padding:14px;background:#0d1117;border-radius:8px;text-align:center;">
+          <div style="font-size:24px;margin-bottom:8px;">🔑</div>
+          <strong style="color:#3fb950;">Key (K)</strong>
+          <p style="font-size:13px;margin-top:6px;">"¿Qué información ofrezco?"</p>
+        </div>
+        <div style="padding:14px;background:#0d1117;border-radius:8px;text-align:center;">
+          <div style="font-size:24px;margin-bottom:8px;">💰</div>
+          <strong style="color:#f0883e;">Value (V)</strong>
+          <p style="font-size:13px;margin-top:6px;">"¿Cuál es mi contenido real?"</p>
+        </div>
+      </div>
+      <div class="formula" style="margin-top:16px;">
+        Attention(Q, K, V) = softmax(QKᵀ / √dₖ) · V
+      </div>
+      <p style="font-size:13px;color:#8b949e;">
+        La raíz de dₖ normaliza los valores para evitar gradientes que desaparecen.
+      </p>
+      <h2>Self-Attention</h2>
+
+<p>Es el mecanismo dentro del Transformer que decide qué palabras mirar.</p>
+
+<pre>
+"El parqueo caro arruinó mi visita"
+         ↓  self-attention
+"arruinó" → [parqueo=0.80, caro=0.75, visita=0.60, El=0.05]
+</pre>
+
+<p>Produce unos pesos (entre 0 y 1 también) — y ahí sí usa softmax internamente para normalizarlos:</p>
+
+<pre>
+scores  = Q · Kᵀ / √768        # qué tan relevante es cada palabra
+weights = softmax(scores)       # ← softmax aquí convierte en probabilidades
+output  = weights · V           # suma ponderada del contenido de cada palabra
+</pre>
+     <h2>Softmax</h2>
+
+<p>Convierte una lista de números cualquiera en probabilidades que suman 1.</p>
+
+<pre>
+Logits (números crudos):   [2.1,  0.3,  -1.5]
+         ↓  softmax
+Probabilidades:            [0.76, 0.19,  0.05]  → suma = 1.0
+</pre> 
+
+    </div>
+
+    <div class="callout callout-purple">
+      <strong>Ejemplo real:</strong> En la oración "El parqueo <em>caro</em> arruinó mi visita",
+      cuando el modelo procesa la palabra "arruinó", la atención aprende a mirar con fuerza
+      hacia "parqueo" y "caro", entendiendo que esas palabras causan la acción negativa.
+    </div>
+
+    <h3>Token especial [CLS]</h3>
+    <p>
+      BERT agrega un token especial <code>[CLS]</code> al inicio de cada oración.
+      Después de pasar por las 12 capas Transformer, el vector del token <code>[CLS]</code>
+      contiene un resumen de toda la oración — este vector se usa normalmente para clasificación.
+      En nuestro modelo usamos una mejora adicional llamada <strong>Attention Pooling</strong>
+      (ver sección de mejoras).
+    </p>
+  </section>
+
+  <!-- ARQUITECTURA -->
+  <section id="arquitectura">
+    <div class="section-header">
+      <div class="section-icon icon-blue"></div>
+      <h2 class="sec-title">Arquitectura Completa del Modelo</h2>
+    </div>
+
+    <p>El modelo se llama <code>BETOMultiTask</code>. Toma un comentario y produce tres salidas.</p>
+
+    <div class="arch-flow">
+      <div class="arch-box bert">
+        <div class="label">Base</div>
+        <div class="name">BETO</div>
+        <div class="dim">768 dim × 128 tokens</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box pool">
+        <div class="label">Pooling</div>
+        <div class="name">Attention Pooling</div>
+        <div class="dim">768 dim</div>
+      </div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-split">
+        <div class="arch-box head-t">
+          <div class="label">Tarea 1</div>
+          <div class="name">Head Tono</div>
+          <div class="dim">3 clases</div>
+        </div>
+        <div class="arch-box head-c">
+          <div class="label">Tarea 2</div>
+          <div class="name">Head Categoría</div>
+          <div class="dim">14 clases</div>
+        </div>
+        <div class="arch-box head-s">
+          <div class="label">Tarea 3</div>
+          <div class="name">Head Subcategoría</div>
+          <div class="dim">46 clases</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Anatomía de cada cabeza de clasificación</h3>
+    <p>Las tres cabezas (tono, categoría, subcategoría) tienen la misma estructura interna:</p>
+    <pre><code><span class="kw">Sequential</span>(
+    Dropout(p=<span class="nm">0.3</span>),               <span class="cm"># Elimina 30% de neuronas al azar (regularización)</span>
+    Linear(<span class="nm">768</span> → <span class="nm">384</span>),            <span class="cm"># Reduce dimensionalidad a la mitad</span>
+    <span class="fn">ReLU</span>(),                       <span class="cm"># Activación no-lineal</span>
+    Dropout(p=<span class="nm">0.3</span>),               <span class="cm"># Segunda capa de regularización</span>
+    Linear(<span class="nm">384</span> → num_clases),     <span class="cm"># Proyección final al número de clases</span>
+)</code></pre>
+
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">Entrada</div>
+        <p>Vector de 768 números que codifica el significado del comentario.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Capa oculta</div>
+        <p>Se comprime a 384 dimensiones. ReLU introduce no-linealidad para capturar patrones complejos.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Salida (logits)</div>
+        <p>Un número por cada clase posible. El más alto = predicción del modelo.</p>
+      </div>
+    </div>
+
+    <h3>Código real de la arquitectura</h3>
+    <pre><code><span class="kw">class</span> <span class="cl">BETOMultiTask</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, model_name, num_tonos, num_categorias, num_subcategorias,
+                 dropout_rate=<span class="nm">0.3</span>):
+        <span class="kw">super</span>().__init__()
+        self.bert = BertModel.from_pretrained(model_name)
+        hidden = self.bert.config.hidden_size  <span class="cm"># 768</span>
+
+        self.attn_pool = <span class="cl">AttentionPooling</span>(hidden)
+
+        self.head_tono = nn.Sequential(
+            nn.Dropout(dropout_rate),
+            nn.Linear(hidden, hidden // <span class="nm">2</span>),   <span class="cm"># 768 → 384</span>
+            nn.ReLU(),
+            nn.Dropout(dropout_rate),
+            nn.Linear(hidden // <span class="nm">2</span>, num_tonos),  <span class="cm"># 384 → 3</span>
+        )
+        self.head_categoria  = nn.Sequential( ... )  <span class="cm"># igual, → 14</span>
+        self.head_subcategoria = nn.Sequential( ... ) <span class="cm"># igual, → 48</span>
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, input_ids, attention_mask, hierarchy_mask=<span class="kw">None</span>, ...):
+        outputs = self.bert(input_ids=input_ids, attention_mask=attention_mask)
+        pooled  = self.attn_pool(outputs.last_hidden_state, attention_mask)
+
+        logit_t = self.head_tono(pooled)
+        logit_c = self.head_categoria(pooled)
+        logit_s = self.head_subcategoria(pooled)
+
+        <span class="cm"># Keyword boost (suma puntaje extra a clases con keywords)</span>
+        <span class="kw">if</span> cat_boost <span class="kw">is not</span> <span class="kw">None</span>:
+            logit_c = logit_c + cat_boost
+        <span class="kw">if</span> sub_boost <span class="kw">is not</span> <span class="kw">None</span>:
+            logit_s = logit_s + sub_boost
+
+        <span class="cm"># Hierarchy mask: elimina subcategorías imposibles</span>
+        <span class="kw">if</span> hierarchy_mask <span class="kw">is not</span> <span class="kw">None</span>:
+            cat_pred = logit_c.argmax(dim=<span class="nm">1</span>)
+            h_mask = hierarchy_mask[cat_pred]
+            logit_s = logit_s.masked_fill(h_mask == <span class="nm">0</span>, <span class="nm">-1e4</span>)
+
+        <span class="kw">return</span> {<span class="st">"tono"</span>: logit_t, <span class="st">"categoria"</span>: logit_c, <span class="st">"subcategoria"</span>: logit_s}</code></pre>
+  </section>
+
+  <!-- REDES NEURONALES -->
+  <section id="redes">
+    <div class="section-header">
+      <div class="section-icon icon-orange"></div>
+      <h2 class="sec-title">¿Qué son las Redes Neuronales?</h2>
+    </div>
+
+    <p>
+      Una <strong>red neuronal</strong> es un sistema matemático inspirado en el cerebro humano.
+      Está formada por capas de neuronas artificiales que transforman una entrada en una salida.
+    </p>
+
+    <div class="card">
+      <div class="card-title">🧬 La neurona artificial</div>
+      <p>Cada neurona hace exactamente tres pasos:</p>
+      <div class="grid-3">
+        <div style="background:#0d1117;border-radius:8px;padding:14px;text-align:center;">
+          <strong style="color:#58a6ff;">1. Suma ponderada</strong>
+          <div class="formula" style="margin:10px 0;font-size:14px;">y = w₁x₁ + w₂x₂ + ... + b</div>
+          <p style="font-size:13px;">Cada entrada x se multiplica por un peso w aprendido. b es el sesgo (bias).</p>
+        </div>
+        <div style="background:#0d1117;border-radius:8px;padding:14px;text-align:center;">
+          <strong style="color:#3fb950;">2. Activación</strong>
+          <div class="formula" style="margin:10px 0;font-size:14px;">z = ReLU(y)</div>
+          <p style="font-size:13px;">Se aplica una función que introduce no-linealidad. Sin esto, toda la red sería una sola capa lineal.</p>
+        </div>
+        <div style="background:#0d1117;border-radius:8px;padding:14px;text-align:center;">
+          <strong style="color:#f0883e;">3. Propagación</strong>
+          <div class="formula" style="margin:10px 0;font-size:14px;">z → capa siguiente</div>
+          <p style="font-size:13px;">El resultado pasa a todas las neuronas de la siguiente capa.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>Capas en nuestro modelo</h3>
+    <table>
+      <tr><th>Capa</th><th>Tipo</th><th>Qué hace</th><th>Dimensiones</th></tr>
+      <tr><td>BETO (Transformers)</td><td>Encoder</td><td>Convierte tokens en vectores contextuales</td><td>128 × 768</td></tr>
+      <tr><td>Attention Pooling</td><td>Pooling</td><td>Combina todos los tokens en uno solo</td><td>768</td></tr>
+      <tr><td>Linear 1</td><td>Fully Connected</td><td>Transforma 768 → 384 dimensiones</td><td>768 → 384</td></tr>
+      <tr><td>ReLU</td><td>Activación</td><td>Introduce no-linealidad</td><td>384 → 384</td></tr>
+      <tr><td>Linear 2</td><td>Fully Connected</td><td>Proyecta al número de clases</td><td>384 → N</td></tr>
+      <tr><td>Softmax</td><td>Normalización</td><td>Convierte logits en probabilidades (suma=1)</td><td>N → N</td></tr>
+    </table>
+
+    <h3>¿Cómo aprende la red? — Backpropagation</h3>
+    <p>
+      El aprendizaje ocurre en ciclos (épocas). En cada ciclo:
+    </p>
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>1. Forward Pass (pasada hacia adelante)</h4>
+        <p>El comentario entra al modelo y produce predicciones (logits).</p>
+      </div>
+      <div class="timeline-item">
+        <h4>2. Cálculo de la pérdida (loss)</h4>
+        <p>Se compara la predicción con la etiqueta real usando Focal Loss. Cuanto más se equivoca, más alta es la pérdida.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>3. Backward Pass (backpropagation)</h4>
+        <p>Se calcula el gradiente: cuánto contribuyó cada peso al error. El algoritmo recorre la red al revés usando la regla de la cadena.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>4. Actualización de pesos (AdamW)</h4>
+        <p>Los pesos se ajustan en la dirección que reduce el error. Con lr=2e-5 (muy pequeño para no dañar lo que BETO ya aprendió).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELU -->
+  <section id="relu">
+    <div class="section-header">
+      <div class="section-icon icon-yellow">📈</div>
+      <h2 class="sec-title">Función ReLU</h2>
+    </div>
+
+    <p>
+      <strong>ReLU</strong> (Rectified Linear Unit) es la función de activación más usada en redes neuronales modernas.
+      La fórmula es increíblemente simple:
+    </p>
+
+    <div class="formula">
+      ReLU(x) = max(0, x)
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📊 ¿Qué hace exactamente?</div>
+        <table>
+          <tr><th>Entrada (x)</th><th>Salida ReLU(x)</th><th>Interpretación</th></tr>
+          <tr><td>-3.5</td><td style="color:#ff7b72;">0.0</td><td>Apagado — no contribuye</td></tr>
+          <tr><td>-0.1</td><td style="color:#ff7b72;">0.0</td><td>Apagado</td></tr>
+          <tr><td>0.0</td><td>0.0</td><td>Umbral</td></tr>
+          <tr><td>0.5</td><td style="color:#3fb950;">0.5</td><td>Encendido — pasa el valor</td></tr>
+          <tr><td>2.8</td><td style="color:#3fb950;">2.8</td><td>Encendido — pasa sin cambios</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">🎯 ¿Por qué ReLU y no otra función?</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <h4>No satura (problema de gradientes)</h4>
+            <p>A diferencia de Sigmoid o Tanh, ReLU no "aplana" valores altos, así los gradientes fluyen bien durante el entrenamiento.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>Cómputo barato</h4>
+            <p>Es una operación de comparación con cero. Extremadamente rápida en GPU.</p>
+          </div>
+          <div class="timeline-item">
+            <h4>Sparsidad natural</h4>
+            <p>Muchas neuronas se "apagan" (valor=0), creando representaciones eficientes y dispersas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-orange">
+      <strong>En nuestro modelo:</strong> ReLU está entre las dos capas lineales de cada cabeza.
+      Después de <code>Linear(768 → 384)</code>, se aplica ReLU para que la red no sea simplemente
+      una transformación lineal (que sería equivalente a una sola capa). Esto le permite
+      aprender patrones más complejos como "comentario menciona 'caro' Y 'parqueo' → subcategoría Precio del Parqueo".
+    </div>
+  </section>
+
+  <!-- DROPOUT -->
+  <section id="dropout">
+    <div class="section-header">
+      <div class="section-icon icon-cyan"></div>
+      <h2 class="sec-title">Dropout — Regularización</h2>
+    </div>
+
+    <p>
+      <strong>Dropout</strong> es una técnica de regularización que previene el <em>overfitting</em>
+      (cuando el modelo memoriza los datos de entrenamiento en lugar de aprender patrones generales).
+    </p>
+
+    <div class="card">
+      <div class="card-title">🎲 ¿Cómo funciona? (p = 0.3)</div>
+      <p>
+        Durante el entrenamiento, en cada paso se <strong>desactiva aleatoriamente el 30% de las neuronas</strong>
+        (sus valores se vuelven 0). Esto significa que el modelo no puede depender demasiado
+        de ninguna neurona específica — debe aprender representaciones distribuidas y robustas.
+      </p>
+      <pre><code><span class="cm"># Entrenamiento (model.train()): Dropout ACTIVO</span>
+<span class="cm"># Capa de 384 neuronas → ~115 se apagan al azar en cada batch</span>
+nn.Dropout(p=<span class="nm">0.3</span>)
+
+<span class="cm"># Inferencia (model.eval()): Dropout DESACTIVADO automáticamente</span>
+<span class="cm"># Todas las neuronas están activas pero escaladas por (1-p)</span></code></pre>
+      <p style="font-size:13px;color:#8b949e;">
+        En inferencia (producción), Dropout se desactiva automáticamente al llamar <code>model.eval()</code>.
+        Los pesos se escalan por (1-p) para mantener la expectativa matemática igual.
+      </p>
+    </div>
+
+    <div class="callout callout-blue">
+      <strong>Analogía:</strong> Es como entrenar a un equipo de fútbol con algunos jugadores ausentes
+      en cada práctica. El equipo aprende a funcionar sin depender de ningún jugador en particular.
+      Cuando llega el partido real, todos juegan.
+    </div>
+  </section>
+
+  <!-- ENTRENAMIENTO -->
+  <section id="entrenamiento">
+    <div class="section-header">
+      <div class="section-icon icon-green"></div>
+      <h2 class="sec-title">Proceso de Entrenamiento</h2>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:24px;">
+      <div class="stat-card">
+        <div class="stat-num">2e-5</div>
+        <div class="stat-label">Learning rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">16</div>
+        <div class="stat-label">Batch size</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">15</div>
+        <div class="stat-label">Épocas (formal)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">80/20</div>
+        <div class="stat-label">Train / Validación</div>
+      </div>
+    </div>
+
+
+    
+<h2>Learning Rate — <code>2e-5</code></h2>
+<p>Es qué tan grandes son los pasos cuando el modelo ajusta sus pesos.</p>
+<pre>
+2e-5 = 0.00002
+</pre>
+<p>Muy pequeño a propósito. Si fuera grande (ej. 0.1), los ajustes serían tan bruscos que destruirían lo que BETO ya aprendió del español. Es como afinar un instrumento </p>
+
+<h2>Batch Size — <code>16</code></h2>
+<p>Cuántos comentarios se procesan juntos antes de actualizar los pesos.</p>
+<pre>
+1,048 comentarios totales ÷ 16 por batch = 65 pasos por época
+</pre>
+<p>No se aprende comentario por comentario (muy lento) ni todos de golpe (no cabe en memoria). Se procesan de 16 en 16.</p>
+
+<h2>Épocas — <code>15</code></h2>
+<p>Cuántas veces el modelo ve todos los datos de entrenamiento.</p>
+<pre>
+Época 1: ve los 1,048 comentarios una vez
+Época 2: los vuelve a ver (en orden distinto)
+...
+Época 15: los ve por última vez
+</pre>
+<p>Con 3 épocas es una prueba rápida. Con 15 el modelo tiene más oportunidades de aprender patrones difíciles.</p>
+
+<h2>80/20 — Train / Validación</h2>
+<p>Cómo se dividen los 1,048 comentarios:</p>
+<pre>
+838 comentarios → entrenamiento (el modelo los ve y aprende)
+210 comentarios → validación    (el modelo NUNCA los ve al entrenar)
+</pre>
+<p>Los 210 de validación sirven para medir honestamente qué tan bien generaliza — como un examen con preguntas que el estudiante no estudió exactamente.</p>
+    <h3>Configuración completa</h3>
+    <pre><code>DEVICE          = torch.device(<span class="st">"cuda"</span> <span class="kw">if</span> torch.cuda.is_available() <span class="kw">else</span> <span class="st">"cpu"</span>)
+SEED            = <span class="nm">42</span>           <span class="cm"># Reproducibilidad</span>
+MODEL_NAME      = <span class="st">"dccuchile/bert-base-spanish-wwm-cased"</span>
+MAX_LENGTH      = <span class="nm">128</span>          <span class="cm"># Tokens por comentario</span>
+BATCH_SIZE      = <span class="nm">16</span>           <span class="cm"># Comentarios por paso</span>
+LEARNING_RATE   = <span class="nm">2e-5</span>         <span class="cm"># Muy pequeño para fine-tuning</span>
+WEIGHT_DECAY    = <span class="nm">1e-2</span>         <span class="cm"># Regularización L2</span>
+EPOCHS          = <span class="nm">15</span>           <span class="cm"># Vueltas completas sobre los datos</span>
+FOCAL_GAMMA     = <span class="nm">2.0</span>          <span class="cm"># Intensidad del Focal Loss</span>
+
+TASK_WEIGHTS    = {
+    <span class="st">"tono"</span>:         <span class="nm">1.0</span>,  <span class="cm"># Peso normal</span>
+    <span class="st">"categoria"</span>:    <span class="nm">1.2</span>,  <span class="cm"># 20% más importante</span>
+    <span class="st">"subcategoria"</span>: <span class="nm">1.5</span>,  <span class="cm"># 50% más importante (tarea más difícil)</span>
+}</code></pre>
+
+    <h3>Tokenización</h3>
+    <p>Antes de entrar al modelo, cada comentario debe convertirse en números:</p>
+    <pre><code><span class="cm"># Ejemplo: "El parqueo estaba lleno"</span>
+tokenizer(
+    texto,
+    max_length=<span class="nm">128</span>,         <span class="cm"># Truncar a 128 tokens</span>
+    padding=<span class="st">"max_length"</span>,   <span class="cm"># Rellenar con [PAD] si es más corto</span>
+    truncation=<span class="kw">True</span>,
+    return_attention_mask=<span class="kw">True</span>,
+    return_tensors=<span class="st">"pt"</span>     <span class="cm"># PyTorch tensors</span>
+)
+
+<span class="cm"># Resultado:</span>
+input_ids:       [101, 1717, 24654, 9254, 12300, 102, 0, 0, ...]
+attention_mask:  [  1,    1,     1,    1,     1,   1, 0, 0, ...]
+<span class="cm">#                  ↑[CLS]  ↑El   ↑parqueo ↑estaba ↑lleno ↑[SEP] ↑padding</span></code></pre>
+
+    <h3>Pérdida total ponderada</h3>
+    <div class="formula">
+      Loss = 1.0×Loss_tono + 1.2×Loss_categoría + 1.5×Loss_subcategoría
+    </div>
+    <p>
+      La subcategoría tiene el peso más alto (1.5) porque es la tarea más difícil —
+      hay 46 clases y algunas tienen muy pocos ejemplos.
+    </p>
+
+    <h3>Optimizador AdamW + Cosine Schedule</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">⚡ AdamW</div>
+        <p>
+          Versión mejorada de Adam que aplica <strong>weight decay desacoplado</strong>.
+          Actualiza los pesos con momentum adaptivo por parámetro —
+          los parámetros que cambian poco reciben actualizaciones más grandes.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">📉 Cosine Schedule con Warmup</div>
+        <p>
+          El learning rate sube suavemente en las primeras épocas (warmup=10%)
+          y luego baja siguiendo una curva coseno hasta 0.
+          Evita actualizaciones bruscas al inicio que dañarían los pesos pre-entrenados de BETO.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAS 4 MEJORAS -->
+  <section id="mejoras">
+    <div class="section-header">
+      <div class="section-icon icon-red"></div>
+      <h2 class="sec-title">Las 4 Mejoras del Modelo</h2>
+    </div>
+
+    <p>
+      En comparación con versiones anteriores, <code>modelo_beto_1</code> implementa cuatro
+      mejoras técnicas específicas que llevaron el F1 de 0.62 a 0.74+.
+    </p>
+
+    <div class="grid-2">
+      <div class="card" style="border-color:#ff7b72;">
+        <div class="card-title" style="color:#ff7b72;"> 1. Focal Loss</div>
+        <p>Penaliza más los ejemplos difíciles y raros. Combate el desbalance de clases.</p>
+        <span class="badge badge-red">Crítico</span>
+      </div>
+      <div class="card" style="border-color:#58a6ff;">
+        <div class="card-title" style="color:#58a6ff;"> 2. Stratified Split</div>
+        <p>Garantiza que todas las clases (incluyendo las raras) aparecen en train y validación.</p>
+        <span class="badge badge-blue">Importante</span>
+      </div>
+      <div class="card" style="border-color:#f0883e;">
+        <div class="card-title" style="color:#f0883e;"> 3. Class Weights</div>
+        <p>Da más importancia en el loss a las clases con menos ejemplos.</p>
+        <span class="badge badge-orange">Importante</span>
+      </div>
+      <div class="card" style="border-color:#bc8cff;">
+        <div class="card-title" style="color:#bc8cff;"> 4. Attention Pooling</div>
+        <p>Reemplaza el simple token [CLS] por una combinación inteligente de todos los tokens.</p>
+        <span class="badge badge-purple">Arquitectónico</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOCAL LOSS -->
+  <section id="focal">
+    <div class="section-header">
+      <div class="section-icon icon-red"></div>
+      <h2 class="sec-title">Mejora 1: Focal Loss</h2>
+    </div>
+
+    <p>
+      El problema: con 46 subcategorías y 1,048 ejemplos, algunas subcategorías tienen solo
+      2–5 ejemplos. La <strong>Cross-Entropy estándar</strong> ignoraría estos casos raros
+      porque el modelo ya clasifica bien las clases frecuentes y eso hace que la pérdida total
+      sea pequeña.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">❌ Cross-Entropy estándar</div>
+        <div class="formula">L = -log(p_t)</div>
+        <p>
+          Si el modelo predice "Limpieza" con 90% de confianza correctamente,
+          la pérdida es pequeña (-log(0.9) ≈ 0.1) y los gradientes son mínimos.
+          El modelo se "aburre" de aprender las clases raras.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">✅ Focal Loss (γ=2.0)</div>
+        <div class="formula">L = -(1 - p_t)^γ · log(p_t)</div>
+        <p>
+          El factor <strong>(1-p_t)²</strong> actúa como modulador:
+          cuando el modelo está muy seguro (p_t alto), el factor es pequeño y el loss se reduce.
+          Cuando el modelo duda (p_t bajo), el factor amplifica la pérdida.
+        </p>
+      </div>
+    </div>
+
+    <h3>El factor γ (gamma) explicado</h3>
+    <table>
+      <tr><th>Confianza (p_t)</th><th>Factor (1-p_t)²</th><th>Efecto</th></tr>
+      <tr><td>0.95 — muy seguro</td><td style="color:#ff7b72;">(0.05)² = 0.0025</td><td>Loss casi eliminado</td></tr>
+      <tr><td>0.70 — bastante seguro</td><td style="color:#f0883e;">(0.30)² = 0.09</td><td>Loss reducido 10×</td></tr>
+      <tr><td>0.50 — dudoso</td><td style="color:#e3b341;">(0.50)² = 0.25</td><td>Loss reducido 4×</td></tr>
+      <tr><td>0.20 — muy inseguro</td><td style="color:#3fb950;">(0.80)² = 0.64</td><td>Loss casi completo</td></tr>
+    </table>
+
+    <div class="callout callout-orange">
+      <strong>Resultado:</strong> El modelo dedica su capacidad de aprendizaje a los ejemplos que
+      aún no domina (clases raras, casos difíciles) y no desperdicia gradientes en los que ya predice bien.
+    </div>
+
+    <h3>Implementación real</h3>
+    <pre><code><span class="kw">class</span> <span class="cl">FocalLoss</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, gamma=<span class="nm">2.0</span>, weight=<span class="kw">None</span>):
+        <span class="kw">super</span>().__init__()
+        self.gamma = gamma
+        self.weight = weight   <span class="cm"># class weights (Mejora #3)</span>
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, logits, targets):
+        ce_loss = F.cross_entropy(
+            logits, targets,
+            weight=self.weight.to(logits.device),
+            reduction=<span class="st">"none"</span>        <span class="cm"># pérdida por muestra, no promedio</span>
+        )
+        p_t = torch.exp(-ce_loss)  <span class="cm"># probabilidad de la clase correcta</span>
+        focal = (<span class="nm">1</span> - p_t) ** self.gamma * ce_loss
+        <span class="kw">return</span> focal.mean()</code></pre>
+  </section>
+
+  <!-- STRATIFIED SPLIT -->
+  <section id="stratified">
+    <div class="section-header">
+      <div class="section-icon icon-blue"></div>
+      <h2 class="sec-title">Mejora 2: Stratified Split</h2>
+    </div>
+
+    <p>
+      Al dividir datos en entrenamiento (80%) y validación (20%), un split aleatorio normal
+      podría dejar algunas subcategorías raras <em>completamente fuera</em> del conjunto de validación
+      — o del de entrenamiento.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">❌ Split aleatorio simple</div>
+        <p>Subcategoría "Precio de los juegos" tiene 4 ejemplos:</p>
+        <ul style="padding-left:18px;color:#cdd9e5;font-size:14px;line-height:2;">
+          <li>Train podría tener: 4 (todos) → Validación: 0</li>
+          <li>No se puede medir si el modelo aprendió esta clase</li>
+          <li>O peor: Train=1, Val=3 → El modelo nunca aprende</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">✅ Stratified Split</div>
+        <p>Se garantiza que la distribución de clases se mantiene proporcional:</p>
+        <ul style="padding-left:18px;color:#cdd9e5;font-size:14px;line-height:2;">
+          <li>"Precio de los juegos" (4 ej.) → Train: 3, Val: 1</li>
+          <li>Todas las clases presentes en ambos conjuntos</li>
+          <li>Métricas de validación son representativas</li>
+        </ul>
+      </div>
+    </div>
+
+    <pre><code><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split
+
+train_df, val_df = train_test_split(
+    df,
+    test_size=<span class="nm">0.2</span>,
+    random_state=<span class="nm">42</span>,          <span class="cm"># Reproducibilidad</span>
+    stratify=df[<span class="st">"subcategoria"</span>] <span class="cm"># ← La clave: estratificar por subcategoría</span>
+)</code></pre>
+
+    <div class="callout callout-blue">
+      Se estratifica por <strong>subcategoría</strong> (la clase más granular) porque si está
+      balanceada a ese nivel, también lo estará en categoría y tono.
+    </div>
+  </section>
+
+  <!-- CLASS WEIGHTS -->
+  <section id="pesos">
+    <div class="section-header">
+      <div class="section-icon icon-orange"></div>
+      <h2 class="sec-title">Mejora 3: Class Weights</h2>
+    </div>
+
+    <p>
+      Funciona en conjunto con Focal Loss. Mientras Focal Loss reduce la pérdida de ejemplos
+      fáciles, los Class Weights hacen que las clases raras contribuyan más al loss total.
+    </p>
+
+    <div class="card">
+      <div class="card-title">📐 Fórmula de pesos</div>
+      <div class="formula">
+        weight_c = 1 / count_c^0.5 → normalizado
+      </div>
+      <p>
+        El exponente 0.5 (raíz cuadrada) es un suavizado — en lugar de pesos inversamente
+        proporcionales directos (demasiado extremos), se aplica la raíz para moderar la diferencia.
+      </p>
+    </div>
+
+    <h3>Ejemplo con datos reales</h3>
+    <table>
+      <tr><th>Subcategoría</th><th>Ejemplos</th><th>Peso base (1/n^0.5)</th><th>Peso normalizado</th></tr>
+      <tr><td>Limpieza / Orden</td><td>180</td><td>0.075</td><td style="color:#ff7b72;">0.24 (bajo)</td></tr>
+      <tr><td>Atención al cliente</td><td>95</td><td>0.103</td><td>0.33</td></tr>
+      <tr><td>Precio del parqueo</td><td>22</td><td>0.213</td><td>0.68</td></tr>
+      <tr><td>Precio de los juegos</td><td>4</td><td>0.500</td><td style="color:#3fb950;">1.60 (alto)</td></tr>
+    </table>
+    <p style="font-size:13px;color:#8b949e;">* Los valores son ilustrativos para explicar el concepto.</p>
+
+    <pre><code><span class="kw">def</span> <span class="fn">compute_class_weights</span>(labels, num_classes, smoothing=<span class="nm">0.5</span>):
+    counts  = np.bincount(labels, minlength=num_classes)
+    weights = <span class="nm">1.0</span> / (counts ** smoothing)
+    weights = weights / weights.mean()  <span class="cm"># Normalizar para que el promedio = 1</span>
+    <span class="kw">return</span> torch.tensor(weights, dtype=torch.float32)</code></pre>
+  </section>
+
+  <!-- ATTENTION POOLING -->
+  <section id="attnpool">
+    <div class="section-header">
+      <div class="section-icon icon-purple"></div>
+      <h2 class="sec-title">Mejora 4: Attention Pooling</h2>
+    </div>
+
+    <p>
+      Normalmente, BERT produce un vector de 768 dimensiones <em>por cada token</em> de la oración.
+      Para clasificar, se necesita <strong>un solo vector resumen</strong>. La forma estándar
+      es usar solo el token <code>[CLS]</code> — pero eso puede perderse información importante.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">❌ Solo [CLS] token</div>
+        <p>
+          BERT entrenado para clasificación usa el primer token [CLS] como resumen.
+          Pero en fine-tuning con pocos datos, [CLS] puede no capturar bien todos los aspectos
+          del comentario.
+        </p>
+        <pre><code><span class="cm"># Vector de solo el primer token</span>
+pooled = outputs.last_hidden_state[:, 0, :]
+<span class="cm"># Shape: (batch, 768)</span></code></pre>
+      </div>
+      <div class="card">
+        <div class="card-title">✅ Attention Pooling</div>
+        <p>
+          Aprende a ponderar inteligentemente <em>todos</em> los tokens.
+          Las palabras más informativas para la tarea reciben mayor peso.
+        </p>
+        <pre><code><span class="cm"># Aprende cuánto peso dar a cada token</span>
+scores = Linear(768 → 1)(hidden_states)
+weights = softmax(scores)
+pooled = Σ(weights × hidden_states)
+<span class="cm"># Shape: (batch, 768)</span></code></pre>
+      </div>
+    </div>
+
+    <h3>Código de AttentionPooling</h3>
+    <pre><code><span class="kw">class</span> <span class="cl">AttentionPooling</span>(nn.Module):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, hidden_size):
+        <span class="kw">super</span>().__init__()
+        self.attention = nn.Sequential(
+            nn.Linear(hidden_size, hidden_size // <span class="nm">2</span>),  <span class="cm"># 768 → 384</span>
+            nn.Tanh(),                                   <span class="cm"># Activación suave (-1, 1)</span>
+            nn.Linear(hidden_size // <span class="nm">2</span>, <span class="nm">1</span>),            <span class="cm"># 384 → 1 (score por token)</span>
+        )
+
+    <span class="kw">def</span> <span class="fn">forward</span>(self, hidden_states, attention_mask):
+        <span class="cm"># hidden_states: (batch, seq_len=128, hidden=768)</span>
+        scores = self.attention(hidden_states).squeeze(-<span class="nm">1</span>)  <span class="cm"># (batch, 128)</span>
+
+        <span class="cm"># Ignorar tokens de padding [PAD]</span>
+        scores = scores.masked_fill(attention_mask == <span class="nm">0</span>, <span class="nm">-1e4</span>)
+
+        <span class="cm"># Convertir scores en probabilidades (suma = 1)</span>
+        weights = F.softmax(scores, dim=<span class="nm">1</span>)  <span class="cm"># (batch, 128)</span>
+
+        <span class="cm"># Suma ponderada de todos los tokens</span>
+        pooled = torch.bmm(
+            weights.unsqueeze(<span class="nm">1</span>),   <span class="cm"># (batch, 1, 128)</span>
+            hidden_states            <span class="cm"># (batch, 128, 768)</span>
+        ).squeeze(<span class="nm">1</span>)              <span class="cm"># → (batch, 768)</span>
+
+        <span class="kw">return</span> pooled</code></pre>
+
+    <div class="callout callout-purple">
+      <strong>Ejemplo:</strong> Para "El parqueo <em>caro</em> me frustró", Attention Pooling
+      aprenderá a dar más peso a "parqueo", "caro" y "frustró" — las palabras más relevantes
+      para clasificar en Subcategoría="Precio del parqueo" con Tono="Negativo".
+    </div>
+  </section>
+
+  <!-- KEYWORDS -->
+  <section id="keywords">
+    <div class="section-header">
+      <div class="section-icon icon-yellow"></div>
+      <h2 class="sec-title">Sistema de Keywords y Boost</h2>
+    </div>
+
+    <p>
+      El modelo neuronal aprende patrones estadísticos, pero puede dudar en comentarios cortos
+      o con palabras muy específicas. El sistema de Keywords añade una capa de <strong>reglas
+      deterministas</strong> que refuerzan las predicciones del modelo.
+    </p>
+
+    <div class="callout callout-green">
+      <strong>Concepto:</strong> Si el comentario contiene la palabra "parqueo" + "precio",
+      se añade una puntuación extra (<em>boost</em>) a los logits de Subcategoría="Precio del parqueo"
+      y Categoría="Parqueo". El modelo decide final, pero con esta "ayuda".
+    </div>
+
+    <h3>¿Cómo se procesan las keywords?</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>1. Normalización del texto</h4>
+        <p>Se convierte a minúsculas y se eliminan tildes. "Estácionamiento" → "estacionamiento"</p>
+      </div>
+      <div class="timeline-item">
+        <h4>2. Verificación de reglas</h4>
+        <p>Cada regla puede ser una palabra simple ("parqueo") o una tupla AND ("parqueo" AND "precio").</p>
+      </div>
+      <div class="timeline-item">
+        <h4>3. Cálculo del boost batch</h4>
+        <p>Se crea un tensor de forma (batch_size, num_subcategorias) con 0s y se suman +2.0 a las subcategorías que coinciden.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>4. Aplicación sobre logits</h4>
+        <p>logit_final = logit_modelo + boost_keywords. El softmax luego convierte en probabilidades.</p>
+      </div>
+    </div>
+
+    <h3>Tipos de reglas de keywords</h3>
+    <pre><code><span class="cm"># Regla simple: basta con encontrar la palabra</span>
+keyword_rules[<span class="st">"Limpieza / Orden"</span>] = [
+    <span class="st">"limpieza"</span>, <span class="st">"suciedad"</span>, <span class="st">"sucio"</span>, <span class="st">"limpio"</span>, <span class="st">"aseo"</span>, <span class="st">"basura"</span>
+]
+
+<span class="cm"># Regla compuesta (tuple AND): AMBAS palabras deben aparecer</span>
+keyword_rules[<span class="st">"Precio del parqueo"</span>] = [
+    <span class="st">"parqueo"</span>,                     <span class="cm"># solo "parqueo"</span>
+    (<span class="st">"estacionamiento"</span>, <span class="st">"precio"</span>), <span class="cm"># "estacionamiento" AND "precio"</span>
+    (<span class="st">"parking"</span>, <span class="st">"cobro"</span>),          <span class="cm"># "parking" AND "cobro"</span>
+]
+
+<span class="kw">def</span> <span class="fn">check_keywords</span>(text_norm, rules):
+    <span class="kw">for</span> rule <span class="kw">in</span> rules:
+        <span class="kw">if isinstance</span>(rule, tuple):       <span class="cm"># AND: todas las palabras</span>
+            <span class="kw">if all</span>(w <span class="kw">in</span> text_norm <span class="kw">for</span> w <span class="kw">in</span> rule):
+                <span class="kw">return True</span>
+        <span class="kw">else</span>:                              <span class="cm"># OR: basta con una</span>
+            <span class="kw">if</span> rule <span class="kw">in</span> text_norm:
+                <span class="kw">return True</span>
+    <span class="kw">return False</span></code></pre>
+
+    <h3>Categorías de keywords (keywords_NPS.txt)</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;">
+      <span class="kw-pill">🚗 <span>Afluencia</span></span>
+      <span class="kw-pill">🌿 <span>Ambiente</span></span>
+      <span class="kw-pill">🎮 <span>Entretenimiento</span></span>
+      <span class="kw-pill">🏢 <span>Espacio</span></span>
+      <span class="kw-pill">⭐ <span>Experiencia</span></span>
+      <span class="kw-pill">💬 <span>General</span></span>
+      <span class="kw-pill">🏗️ <span>Infraestructura</span></span>
+      <span class="kw-pill">🅿️ <span>Parqueo</span></span>
+      <span class="kw-pill">💰 <span>Precios</span></span>
+      <span class="kw-pill">❤️ <span>Preferencia</span></span>
+      <span class="kw-pill">🔒 <span>Seguridad</span></span>
+      <span class="kw-pill">🙋 <span>Servicio</span></span>
+      <span class="kw-pill">📍 <span>Ubicación</span></span>
+      <span class="kw-pill">🛍️ <span>Variedad</span></span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Boost en entrenamiento vs. inferencia</div>
+      <table>
+        <tr><th>Fase</th><th>boost_sub</th><th>boost_cat</th><th>¿Por qué?</th></tr>
+        <tr><td>Entrenamiento</td><td>0.5</td><td>0.5</td><td>Suavizado — queremos que el modelo aprenda, no dependa de keywords</td></tr>
+        <tr><td>Inferencia (producción)</td><td>2.0</td><td>1.5</td><td>Mayor confianza en reglas deterministas para mayor precisión</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- JERARQUÍA -->
+  <section id="jerarquia">
+    <div class="section-header">
+      <div class="section-icon icon-green">🌳</div>
+      <h2 class="sec-title">Jerarquía y Hierarchy Mask</h2>
+    </div>
+
+    <p>
+      El sistema respeta una jerarquía lógica: cada subcategoría pertenece a una y solo una categoría.
+      La <strong>hierarchy mask</strong> garantiza que el modelo no prediga combinaciones imposibles.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🌳 Estructura jerárquica (extracto)</div>
+        <pre style="font-size:12px;"><code>PARQUEO
+  ├── Precio del parqueo
+  ├── Disponibilidad
+  ├── Organización
+  ├── Señalización
+  ├── Promociones del parqueo
+  ├── Seguridad en parqueo
+  └── Máquinas del parqueo
+
+SERVICIO
+  ├── Atención y calidad del servicio
+  ├── Problemas con la atención
+  ├── Servicios del centro
+  └── Horarios de atención
+
+ENTRETENIMIENTO
+  ├── Variedad de actividades
+  ├── Limitaciones en la oferta
+  └── Precio de los juegos  ← NUEVO</code></pre>
+      </div>
+      <div class="card">
+        <div class="card-title">🎭 ¿Cómo funciona la Hierarchy Mask?</div>
+        <p>Se crea una matriz de (14 categorías × 46 subcategorías):</p>
+        <pre style="font-size:12px;"><code><span class="cm"># mask[cat_idx, sub_idx] = 1 si sub pertenece a cat</span>
+mask[PARQUEO, Precio parqueo] = 1
+mask[PARQUEO, Atención]       = 0  ← imposible
+mask[SERVICIO, Atención]      = 1
+
+<span class="cm"># Aplicación: si el modelo predice PARQUEO como categoría,</span>
+<span class="cm"># todas las subcategorías de SERVICIO se vuelven -inf</span>
+logit_s = logit_s.masked_fill(h_mask == 0, -1e4)</code></pre>
+      </div>
+    </div>
+
+    <div class="callout callout-green">
+      <strong>Resultado:</strong> El modelo NUNCA puede predecir "Categoría: Parqueo / Subcategoría: Atención al cliente"
+      porque esa combinación no existe en la jerarquía definida.
+    </div>
+  </section>
+
+  <!-- MÉTRICAS -->
+  <section id="metricas">
+    <div class="section-header">
+      <div class="section-icon icon-cyan">📊</div>
+      <h2 class="sec-title">Métricas de Evaluación</h2>
+    </div>
+
+    <p>
+      Las métricas miden qué tan bien clasifica el modelo. Con clases desbalanceadas
+      (algunas con muy pocos ejemplos), el <strong>F1 Score</strong> es la métrica más importante.
+    </p>
+
+    <div class="grid-2" style="margin-bottom:24px;">
+      <!-- Matriz de confusión conceptual -->
+      <div class="card">
+        <div class="card-title">📦 Matriz de Confusión (conceptual)</div>
+        <table>
+          <tr><th></th><th>Predicho: Positivo</th><th>Predicho: Negativo</th></tr>
+          <tr>
+            <td><strong>Real: Positivo</strong></td>
+            <td style="background:#0d2116;color:#3fb950;font-weight:700;">TP (Verdadero Positivo)</td>
+            <td style="background:#2d1117;color:#ff7b72;">FN (Falso Negativo)</td>
+          </tr>
+          <tr>
+            <td><strong>Real: Negativo</strong></td>
+            <td style="background:#2d1117;color:#ff7b72;">FP (Falso Positivo)</td>
+            <td style="background:#0d2116;color:#3fb950;font-weight:700;">TN (Verdadero Negativo)</td>
+          </tr>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">📚 Definiciones clave</div>
+        <ul style="padding-left:18px;color:#cdd9e5;font-size:14px;line-height:2.2;">
+          <li><strong>TP</strong>: Predijo Positivo y era Positivo ✅</li>
+          <li><strong>FP</strong>: Predijo Positivo pero era Negativo ❌ (falsa alarma)</li>
+          <li><strong>FN</strong>: Predijo Negativo pero era Positivo ❌ (se perdió)</li>
+          <li><strong>TN</strong>: Predijo Negativo y era Negativo ✅</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Las 4 métricas principales</h3>
+
+    <div class="card">
+      <div class="card-title">🎯 Accuracy (Exactitud)</div>
+      <div class="formula">Accuracy = (TP + TN) / (TP + TN + FP + FN)</div>
+      <p>
+        Porcentaje de predicciones correctas sobre el total.
+        <strong>Problema:</strong> Si el 90% de los comentarios son de "Limpieza",
+        un modelo que predice siempre "Limpieza" tendría 90% de accuracy pero no sirve de nada.
+        Por eso no es suficiente con clases desbalanceadas.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔬 Precision (Precisión)</div>
+      <div class="formula">Precision = TP / (TP + FP)</div>
+      <p>
+        De todos los que predijiste como "Precio del parqueo", ¿cuántos realmente eran de "Precio del parqueo"?
+        Alta precision = pocas falsas alarmas.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔎 Recall (Sensibilidad)</div>
+      <div class="formula">Recall = TP / (TP + FN)</div>
+      <p>
+        De todos los que <em>realmente</em> eran "Precio del parqueo", ¿cuántos identificaste?
+        Alto recall = no te pierdes casos reales. Un modelo que predice siempre una clase tiene recall=1 pero precision baja.
+      </p>
+    </div>
+
+    <div class="card" style="border-color:#58a6ff;">
+      <div class="card-title" style="color:#58a6ff;">⭐ F1 Score — La métrica principal</div>
+      <div class="formula">F1 = 2 × (Precision × Recall) / (Precision + Recall)</div>
+      <p>
+        La media armónica de Precision y Recall. Balancea ambas métricas.
+        Un F1 alto requiere que AMBAS sean altas — no puedes "hacer trampa" siendo bueno en una sola.
+      </p>
+      <div class="grid-3" style="margin-top:14px;">
+        <div style="background:#0d1117;border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#3fb950;">F1 = 1.0</div>
+          <div style="font-size:12px;color:#8b949e;margin-top:4px;">Perfecto</div>
+        </div>
+        <div style="background:#0d1117;border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#f0883e;">F1 = 0.74</div>
+          <div style="font-size:12px;color:#8b949e;margin-top:4px;">Nuestro modelo</div>
+        </div>
+        <div style="background:#0d1117;border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-size:20px;font-weight:700;color:#ff7b72;">F1 = 0.0</div>
+          <div style="font-size:12px;color:#8b949e;margin-top:4px;">Inútil</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Tipos de F1 promediado</h3>
+    <table>
+      <tr><th>Tipo</th><th>Descripción</th><th>¿Cuándo usar?</th></tr>
+      <tr><td><span class="badge badge-blue">macro</span></td><td>Promedio igual para todas las clases</td><td>Cuando importan igual todas las clases (incluyendo raras)</td></tr>
+      <tr><td><span class="badge badge-green">weighted</span></td><td>Promedio ponderado por frecuencia</td><td>Cuando las clases frecuentes importan más</td></tr>
+      <tr><td><span class="badge badge-orange">micro</span></td><td>Calcula TP, FP, FN globales</td><td>Equivalente a accuracy para multiclase</td></tr>
+    </table>
+
+    <div class="callout callout-blue">
+      Nuestro modelo usa <strong>F1 macro</strong> como métrica principal porque queremos que
+      el modelo funcione bien en <em>todas</em> las subcategorías, incluyendo las más raras como
+      "Precio de los juegos" que puede ser muy relevante para el negocio.
+    </div>
+
+    <h3>Evolución del rendimiento</h3>
+    <div class="metric-bar">
+      <div class="label"><span>v3 (2 épocas)</span><span class="value">F1 = 0.6163</span></div>
+      <div class="bar"><div class="bar-fill bar-purple" style="width:61.63%"></div></div>
+    </div>
+    <div class="metric-bar">
+      <div class="label"><span>v4/v5 (6 épocas)</span><span class="value">F1 = 0.6899</span></div>
+      <div class="bar"><div class="bar-fill bar-blue" style="width:68.99%"></div></div>
+    </div>
+    <div class="metric-bar">
+      <div class="label"><span>mejoras_v2 (4 mejoras)</span><span class="value">F1 = 0.7261</span></div>
+      <div class="bar"><div class="bar-fill bar-green" style="width:73.91%"></div></div>
+    </div>
+  </section>
+
+  <!-- PRODUCCIÓN -->
+  <section id="produccion">
+    <div class="section-header">
+      <div class="section-icon icon-orange">🏭</div>
+      <h2 class="sec-title">Línea de Producción — produccion.py</h2>
+    </div>
+
+    <p>
+      El archivo <code>produccion.py</code> implementa el sistema completo listo para usarse.
+      Tiene dos modos: clasificar texto individual y procesar archivos Excel masivamente.
+    </p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📥 Carga del modelo</div>
+        <p>
+          El checkpoint <code>.pth</code> contiene <em>todo</em> lo necesario para inferencia:
+        </p>
+        <ul style="padding-left:18px;color:#cdd9e5;font-size:14px;line-height:2;">
+          <li>Pesos del modelo (<code>model_state_dict</code>)</li>
+          <li>Label encoders (texto ↔ número)</li>
+          <li>Jerarquía de categorías</li>
+          <li>Hierarchy mask</li>
+          <li>Reglas de keywords</li>
+          <li>Configuración de boost</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🤝 Integración con GPT-4o-mini</div>
+        <p>
+          El tono (positivo/negativo/neutro) se valida adicionalmente con GPT-4o-mini mediante la API de OpenAI.
+          El modelo BETO predice categoría y subcategoría; GPT aporta el juicio de tono con comprensión de contexto más amplia.
+        </p>
+        <pre style="font-size:12px;"><code>PREGUNTA = f<span class="st">"Lee este texto '{texto}'
+quiero que me digas si tiene
+tonalidad positiva o negativa,
+puedes responder 'Positivo' o
+'Negativo', 'Neutral'"</span></code></pre>
+      </div>
+    </div>
+
+    <h3>Función predecir() — paso a paso</h3>
+    <pre><code><span class="kw">def</span> <span class="fn">predecir</span>(texto, ctx):
+    <span class="cm"># 1. Tokenizar el texto</span>
+    enc = tokenizer(texto, max_length=<span class="nm">128</span>, padding=<span class="st">"max_length"</span>, ...)
+
+    <span class="cm"># 2. Calcular keyword boosts</span>
+    cb, sb = compute_keyword_boost_batch([texto], keyword_rules, ...)
+
+    <span class="cm"># 3. Inferencia (sin calcular gradientes → más rápido)</span>
+    <span class="kw">with</span> torch.no_grad():
+        out = model(enc[<span class="st">"input_ids"</span>], enc[<span class="st">"attention_mask"</span>],
+                    hierarchy_mask=hierarchy_mask,
+                    cat_boost=cb, sub_boost=sb)
+
+    <span class="cm"># 4. Convertir logits a probabilidades</span>
+    <span class="kw">for</span> task <span class="kw">in</span> [<span class="st">"tono"</span>, <span class="st">"categoria"</span>, <span class="st">"subcategoria"</span>]:
+        probs = torch.softmax(out[task], dim=<span class="nm">1</span>)[<span class="nm">0</span>]
+        pred_idx = probs.argmax().item()
+        top3_v, top3_i = probs.topk(<span class="nm">3</span>)
+
+        resultados[task] = {
+            <span class="st">"prediccion"</span>: label_encoders[task].inverse_transform([pred_idx])[<span class="nm">0</span>],
+            <span class="st">"confianza"</span>: <span class="fn">round</span>(probs[pred_idx].item(), <span class="nm">4</span>),
+            <span class="st">"top3"</span>: [(etiqueta, prob), ...]  <span class="cm"># Las 3 mejores opciones</span>
+        }
+
+    <span class="kw">return</span> resultados</code></pre>
+
+    <h3>Procesamiento de Excel masivo</h3>
+    <pre><code><span class="kw">def</span> <span class="fn">predecir_excel</span>(excel_path, ctx):
+    wb = openpyxl.load_workbook(excel_path)
+    ws = wb.active
+
+    <span class="cm"># Busca la columna "¿Por qué has dado esa calificación?"</span>
+    <span class="cm"># Crea columnas: Tono, Categoría, Subcategoría, Confianza</span>
+    <span class="cm"># Para cada fila sin procesar → predecir() + guardar resultado</span>
+    <span class="cm"># Si ya tiene predicción → omitir (permite procesar en lotes)</span>
+
+    wb.save(excel_path)  <span class="cm"># Sobreescribe el archivo con resultados</span></code></pre>
+
+    <div class="callout callout-orange">
+      <strong>Resumabilidad:</strong> Si el proceso se interrumpe, al volver a correr el script
+      salta automáticamente las filas que ya tienen predicción.
+    </div>
+
+    <h3>Output de ejemplo</h3>
+    <pre><code>{
+  <span class="st">"texto"</span>:      <span class="st">"El parqueo estaba lleno y muy caro"</span>,
+  <span class="st">"tono"</span>:       { <span class="st">"prediccion"</span>: <span class="st">"Negativo"</span>, <span class="st">"confianza"</span>: <span class="nm">0.8932</span>,
+                  <span class="st">"top3"</span>: [(<span class="st">"Negativo"</span>, <span class="nm">0.8932</span>), (<span class="st">"Neutro"</span>, <span class="nm">0.0821</span>), (<span class="st">"Positivo"</span>, <span class="nm">0.0247</span>)] },
+  <span class="st">"categoria"</span>:  { <span class="st">"prediccion"</span>: <span class="st">"Parqueo"</span>, <span class="st">"confianza"</span>: <span class="nm">0.9214</span> },
+  <span class="st">"subcategoria"</span>: { <span class="st">"prediccion"</span>: <span class="st">"Precio del parqueo"</span>, <span class="st">"confianza"</span>: <span class="nm">0.8711</span> },
+  <span class="st">"keywords_matched"</span>: [<span class="st">"Precio del parqueo"</span>, <span class="st">"Afluencia alta"</span>]
+}</code></pre>
+  </section>
+
+  
+<h2>Diccionario de funciones — <code>produccion.py</code></h2>
+
+<h2><code>normalize_text(text)</code></h2>
+<p>Prepara el texto para comparar con keywords.</p>
+<pre>
+recibe: "Estácionamiento Lleno"
+→ convierte a minúsculas
+→ elimina tildes
+regresa: "estacionamiento lleno"
+</pre>
+
+<h2><code>check_keywords(text_norm, rules)</code></h2>
+<p>Verifica si un texto activa alguna regla de keyword.</p>
+<pre>
+para cada regla en la lista:
+  si la regla es una tupla (ej. "parqueo" AND "caro"):
+    → ¿están TODAS las palabras en el texto? → True
+  si la regla es simple (ej. "sucio"):
+    → ¿está esa palabra en el texto? → True
+si ninguna coincide → False
+</pre>
+
+<h2><code>compute_keyword_boost_batch(textos, ...)</code></h2>
+<p>Calcula cuánto "empujar" cada categoría/subcategoría basándose en keywords.</p>
+<pre>
+crea dos matrices de ceros:
+  cat_boost  (num_textos × 14 categorías)
+  sub_boost  (num_textos × 46 subcategorías)
+
+para cada texto:
+  normalizar texto
+  para cada subcategoría con keywords:
+    si el texto activa una keyword:
+      → suma +2.0 en sub_boost en esa columna
+      → suma +1.5 en cat_boost en la categoría padre
+
+regresa: cat_boost, sub_boost
+</pre>
+
+<h2><code>cargar_modelo(model_path)</code></h2>
+<p>Carga todo lo necesario para usar el modelo.</p>
+<pre>
+abre el archivo .pth (checkpoint guardado)
+→ lee la configuración (num_clases, dropout, etc.)
+→ reconstruye la arquitectura BETOMultiTask
+→ carga los pesos entrenados
+→ carga tokenizador, encoders, jerarquía, keywords, mask
+→ pone el modelo en modo eval (apaga Dropout)
+regresa: diccionario ctx con todo dentro
+</pre>
+
+<h2><code>predecir(texto, ctx)</code></h2>
+<p>Clasifica un comentario individual.</p>
+<pre>
+tokenizar el texto → input_ids + attention_mask
+calcular keyword boosts para ese texto
+pasar por el modelo (sin calcular gradientes):
+  → BETO → AttentionPooling → 3 cabezas → logits
+  → aplicar keyword boost sobre los logits
+  → aplicar hierarchy mask (elimina combinaciones imposibles)
+  → softmax → probabilidades
+para cada tarea (tono, categoría, subcategoría):
+  → tomar la clase con mayor probabilidad
+  → guardar confianza y top 3
+detectar qué keywords activó el texto
+regresa: diccionario con predicciones
+</pre>
+
+<h2><code>predecir_lista(oraciones, ctx)</code></h2>
+<p>Clasifica una lista de textos uno por uno.</p>
+<pre>
+para cada oración en la lista:
+  → imprimir progreso [i/total]
+  → llamar predecir()
+  → agregar resultado a la lista
+regresa: lista de resultados
+</pre>
+
+<h2><code>imprimir_resultado(res)</code></h2>
+<p>Muestra en consola el resultado de una predicción.</p>
+<pre>
+armar pregunta para GPT con el texto
+llamar consultar() → obtener tono de GPT
+imprimir: texto, tono (GPT), categoría, subcategoría, confianza
+regresa: tono dado por GPT
+</pre>
+
+<h2><code>predecir_excel(excel_path, ctx)</code></h2>
+<p>Procesa un archivo Excel completo fila por fila.</p>
+<pre>
+abrir el archivo Excel
+buscar columna "¿Por qué has dado esa calificación?"
+buscar o crear columnas: Tono, Categoría, Subcategoría, Confianza
+
+para cada fila:
+  si el comentario está vacío → saltar
+  si ya tiene predicción → saltar (ya fue procesado)
+  → llamar predecir()
+  → preguntar tono a GPT con consultar()
+  → escribir resultados en la fila
+guardar el Excel
+</pre>
+
+<h2><code>consultar(prompt)</code></h2>
+<p>Llama a GPT-4o-mini con una pregunta.</p>
+<pre>
+conectar a la API de OpenAI con la clave del .env
+enviar el prompt como mensaje de usuario
+regresa: respuesta en texto ("Positivo" / "Negativo" / "Neutral")
+</pre>
+
+  <!-- FLUJO COMPLETO -->
+  <section id="flujo">
+    <div class="section-header">
+      <div class="section-icon icon-blue">🔄</div>
+      <h2 class="sec-title">Flujo Completo de Principio a Fin</h2>
+    </div>
+
+    <h3>Fase 1: Pre-entrenamiento (ya hecho por DCC UChile)</h3>
+    <div class="card">
+      <p>BETO leyó 3,000 millones de palabras en español usando MLM + NSP. Esto le toma semanas en clústeres de GPU. <strong>Nosotros no hacemos esto</strong> — descargamos el modelo ya entrenado.</p>
+    </div>
+
+    <h3>Fase 2: Fine-tuning (entrenamiento en notebook)</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>Cargar datos</h4>
+        <p>1,048 comentarios desde <code>data/data_revisada/revisados.xlsx</code>. Cada uno etiquetado con Tono + Categoría + Subcategoría.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Preprocesamiento</h4>
+        <p>Normalización, remapeo de subcategorías viejas, cálculo de class weights, stratified split 80/20.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Tokenización</h4>
+        <p>Cada comentario → secuencia de 128 tokens con [CLS] al inicio y [SEP] al final.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Training loop (15 épocas)</h4>
+        <p>Forward → Focal Loss → Backward → AdamW con Cosine Schedule. Keyword boost durante entrenamiento (factor 0.5).</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Guardado del mejor modelo</h4>
+        <p>Se guarda el checkpoint con mejor F1 promedio en <code>1.modelo/modelos/modelo_completo.pth</code>.</p>
+      </div>
+    </div>
+
+    <h3>Fase 3: Inferencia en producción</h3>
+    <div class="timeline">
+      <div class="timeline-item">
+        <h4>cargar_modelo()</h4>
+        <p>Carga el .pth completo: arquitectura, pesos, encoders, jerarquía, keywords, configuración.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Tokenizar comentario</h4>
+        <p>El texto del cliente se convierte en input_ids + attention_mask.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Keyword boost</h4>
+        <p>Se calculan los boosts basados en reglas deterministas (factor 2.0/1.5).</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Inferencia del modelo</h4>
+        <p>BETO → Attention Pooling → 3 cabezas → logits + hierarchy mask → softmax → probabilidades.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Validación de tono con GPT-4o-mini</h4>
+        <p>El tono se consulta adicionalmente a GPT para mayor precisión contextual.</p>
+      </div>
+      <div class="timeline-item">
+        <h4>Escritura en Excel</h4>
+        <p>Tono + Categoría + Subcategoría + Confianza se escriben en las columnas del Excel del cliente.</p>
+      </div>
+    </div>
+
+    <h3>Resumen tecnológico</h3>
+    <table>
+      <tr><th>Componente</th><th>Tecnología</th><th>Para qué</th></tr>
+      <tr><td>Modelo base</td><td>BETO (BERT español)</td><td>Entender el lenguaje</td></tr>
+      <tr><td>Framework</td><td>PyTorch</td><td>Redes neuronales</td></tr>
+      <tr><td>Tokenizador</td><td>HuggingFace Transformers</td><td>Texto → tokens</td></tr>
+      <tr><td>Métricas</td><td>scikit-learn</td><td>F1, classification_report</td></tr>
+      <tr><td>Excel</td><td>openpyxl</td><td>Leer/escribir .xlsx</td></tr>
+      <tr><td>Tono externo</td><td>OpenAI GPT-4o-mini</td><td>Validación de tono</td></tr>
+      <tr><td>Activación</td><td>ReLU</td><td>No-linealidad en las cabezas</td></tr>
+      <tr><td>Pérdida</td><td>Focal Loss (γ=2.0)</td><td>Manejo de clases desbalanceadas</td></tr>
+      <tr><td>Optimizador</td><td>AdamW + Cosine Schedule</td><td>Actualización de pesos</td></tr>
+    </table>
+
+    <div class="callout callout-purple" style="margin-top:24px;">
+      <strong>El círculo virtuoso del sistema:</strong><br>
+      BETO aporta comprensión del lenguaje español → Attention Pooling mejora la representación →
+      Focal Loss + Class Weights compensan el desbalance → Keywords garantizan precisión en casos claros →
+      Hierarchy Mask elimina predicciones imposibles → GPT valida el tono con contexto amplio →
+      <strong>resultado: un clasificador robusto y preciso para el negocio</strong>.
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Resaltar sección activa en sidebar
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('#sidebar a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`#sidebar a[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

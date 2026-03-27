@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Masterclass — Scrumban</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    scroll-behavior: smooth;
+  }
+
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    overflow-y: auto; z-index: 100; padding: 20px 0;
+  }
+  #sidebar h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #8b949e; padding: 0 20px 12px;
+    border-bottom: 1px solid #30363d; margin-bottom: 8px;
+  }
+  #sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; color: #8b949e; text-decoration: none;
+    font-size: 13.5px; transition: all 0.15s; border-left: 3px solid transparent;
+  }
+  #sidebar a:hover, #sidebar a.active {
+    background: #1f2937; color: #e6edf3; border-left-color: #bc8cff;
+  }
+  #sidebar a .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  #main { margin-left: 260px; padding: 48px 56px; max-width: 1100px; }
+
+  section { margin-bottom: 80px; scroll-margin-top: 24px; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .icon-blue { background: #0d2137; color: #58a6ff; }
+  .icon-green { background: #0d2116; color: #3fb950; }
+  .icon-orange { background: #1f1200; color: #f0883e; }
+  .icon-purple { background: #130d23; color: #bc8cff; }
+  .icon-red { background: #2d1117; color: #ff7b72; }
+  .icon-yellow { background: #1f1700; color: #e3b341; }
+  .icon-cyan { background: #051d1d; color: #39d353; }
+
+  h1.page-title {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #bc8cff, #58a6ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .page-subtitle { color: #8b949e; font-size: 16px; margin-bottom: 40px; }
+
+  h2.sec-title { font-size: 22px; font-weight: 700; color: #e6edf3; }
+  h3 { font-size: 17px; font-weight: 600; color: #cdd9e5; margin: 24px 0 10px; }
+  p { line-height: 1.75; color: #cdd9e5; margin-bottom: 14px; font-size: 15px; }
+
+  .card {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 12px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; color: #58a6ff;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-blue { background: #0d2137; color: #58a6ff; border: 1px solid #1f6feb; }
+  .badge-green { background: #0d2116; color: #3fb950; border: 1px solid #238636; }
+  .badge-orange { background: #1f1200; color: #f0883e; border: 1px solid #9e6a03; }
+  .badge-purple { background: #130d23; color: #bc8cff; border: 1px solid #6e40c9; }
+  .badge-red { background: #2d1117; color: #ff7b72; border: 1px solid #b62324; }
+
+  ul, ol { margin: 10px 0 16px 22px; line-height: 1.8; color: #cdd9e5; font-size: 15px; }
+
+  .alert {
+    border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+    font-size: 14px; line-height: 1.7;
+  }
+  .alert-info { background: #0d2137; border-left: 4px solid #58a6ff; color: #a5d6ff; }
+  .alert-warn { background: #1f1700; border-left: 4px solid #e3b341; color: #e3b341; }
+  .alert-success { background: #0d2116; border-left: 4px solid #3fb950; color: #7ee787; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th {
+    background: #1f2937; color: #58a6ff; text-align: left;
+    padding: 10px 14px; font-weight: 600; border-bottom: 2px solid #30363d;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid #21262d; color: #cdd9e5; }
+  tr:hover td { background: #161b22; }
+
+  .pipeline {
+    display: flex; align-items: center; gap: 0; margin: 24px 0; flex-wrap: wrap;
+  }
+  .pipeline-step {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 14px 20px; text-align: center; font-size: 13px; min-width: 130px;
+  }
+  .pipeline-step strong { display: block; color: #bc8cff; margin-bottom: 4px; font-size: 14px; }
+  .pipeline-arrow { font-size: 22px; color: #8b949e; padding: 0 6px; }
+
+  /* ── VENN DIAGRAM ───────────────────────────── */
+  .venn {
+    display: flex; justify-content: center; align-items: center;
+    margin: 30px 0; gap: 0; position: relative; height: 220px;
+  }
+  .venn-circle {
+    width: 200px; height: 200px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 16px; position: absolute;
+  }
+  .venn-left {
+    background: rgba(88, 166, 255, 0.15); border: 2px solid #58a6ff;
+    left: calc(50% - 160px);
+  }
+  .venn-right {
+    background: rgba(240, 136, 62, 0.15); border: 2px solid #f0883e;
+    left: calc(50% - 40px);
+  }
+  .venn-center {
+    position: absolute; left: calc(50% - 60px); width: 120px;
+    text-align: center; font-size: 18px; font-weight: 700;
+    color: #bc8cff; z-index: 2;
+  }
+
+  /* ── SOURCE BADGE ───────────────────────────── */
+  .source-scrum { display: inline-block; background: #0d2137; color: #58a6ff; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .source-kanban { display: inline-block; background: #1f1200; color: #f0883e; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+  .source-scrumban { display: inline-block; background: #130d23; color: #bc8cff; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px 20px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipeline-arrow { transform: rotate(90deg); }
+    .venn { flex-direction: column; height: auto; }
+    .venn-circle { position: static; }
+    .venn-center { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h2>Masterclass Scrumban</h2>
+  <a href="#intro"><span class="icon">1</span> Que es Scrumban</a>
+  <a href="#origen"><span class="icon">2</span> Origen y Contexto</a>
+  <a href="#que-toma"><span class="icon">3</span> Que toma de cada uno</a>
+  <a href="#principios"><span class="icon">4</span> Principios Scrumban</a>
+  <a href="#tablero"><span class="icon">5</span> El Tablero Scrumban</a>
+  <a href="#planning"><span class="icon">6</span> Planning On-Demand</a>
+  <a href="#wip"><span class="icon">7</span> WIP Limits en Scrumban</a>
+  <a href="#metricas"><span class="icon">8</span> Metricas y Estimacion</a>
+  <a href="#eventos"><span class="icon">9</span> Eventos Adaptados</a>
+  <a href="#cuando"><span class="icon">10</span> Cuando usar Scrumban</a>
+  <a href="#transicion"><span class="icon">11</span> Transicion desde Scrum</a>
+  <a href="#caso"><span class="icon">12</span> Caso Practico</a>
+  <a href="#resumen"><span class="icon">13</span> Resumen Final</a>
+</nav>
+
+<div id="main">
+
+<h1 class="page-title">Scrumban</h1>
+<p class="page-subtitle">Masterclass completa: la fusion inteligente de Scrum y Kanban. Aprende como combinar la estructura de Scrum con la fluidez de Kanban para crear un proceso adaptado a tu realidad.</p>
+
+<!-- ═══════════════ 1. QUE ES SCRUMBAN ═══════════════ -->
+<section id="intro">
+  <div class="section-header">
+    <div class="section-icon icon-purple">1</div>
+    <h2 class="sec-title">Que es Scrumban?</h2>
+  </div>
+
+  <p><strong>Scrumban</strong> es un enfoque hibrido que combina elementos de <strong>Scrum</strong> (estructura, roles, iteraciones) con elementos de <strong>Kanban</strong> (flujo continuo, WIP limits, metricas de flujo). No es un framework rigido — es una <strong>receta adaptable</strong> donde eliges que ingredientes de cada metodo usar segun tu contexto.</p>
+
+  <div class="venn">
+    <div class="venn-circle venn-left" style="padding-left: 30px;">Scrum</div>
+    <div class="venn-center">Scrumban</div>
+    <div class="venn-circle venn-right" style="padding-right: 30px;">Kanban</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">En una frase</div>
+      <p>"<strong>La estructura de Scrum donde la necesitas, el flujo de Kanban donde te beneficia.</strong>"</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Creado por</div>
+      <p><strong>Corey Ladas</strong> (2008) en su libro "Scrumban: Essays on Kanban Systems for Lean Software Development". Originalmente pensado como metodo de transicion de Scrum a Kanban, pero se convirtio en un enfoque valido por si mismo.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>La realidad:</strong> La mayoria de equipos "Scrum" en la industria en realidad hacen Scrumban sin saberlo. Usan un tablero Kanban, tienen Daily Standups, hacen Sprints pero con flexibilidad, y miden lead time. Si esto te suena familiar, ya estas en Scrumban.
+  </div>
+</section>
+
+<!-- ═══════════════ 2. ORIGEN ═══════════════ -->
+<section id="origen">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">2</div>
+    <h2 class="sec-title">Origen: Por que nacio Scrumban?</h2>
+  </div>
+
+  <p>Scrumban nacio de las <strong>limitaciones</strong> que equipos reales encontraban al usar Scrum puro o Kanban puro:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="color: #58a6ff;">Problemas con Scrum puro</div>
+      <ul>
+        <li><strong>Sprints rigidos:</strong> trabajo urgente no puede esperar al proximo Sprint</li>
+        <li><strong>Overhead de ceremonias:</strong> equipos pequenos sienten demasiadas reuniones</li>
+        <li><strong>Estimacion forzada:</strong> story points se vuelven un juego politico</li>
+        <li><strong>Todo o nada:</strong> dificil adoptar parcialmente</li>
+        <li><strong>Trabajo de mantenimiento:</strong> bugs y soporte no encajan bien en Sprints</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: #f0883e;">Problemas con Kanban puro</div>
+      <ul>
+        <li><strong>Falta de estructura:</strong> sin Sprints, puede sentirse caaotico</li>
+        <li><strong>Sin Sprint Goal:</strong> pierde el foco colectivo del equipo</li>
+        <li><strong>Sin retrospectivas fijas:</strong> la mejora continua se olvida</li>
+        <li><strong>Dificil para stakeholders:</strong> "cuando estara listo?" es mas dificil de responder</li>
+        <li><strong>Requiere madurez:</strong> equipos nuevos se benefician de mas estructura</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>Scrumban dice:</strong> "No tienes que elegir uno u otro. Toma lo que funcione de cada uno y adapta segun tu contexto. La meta no es seguir un framework — es entregar valor eficientemente."
+  </div>
+</section>
+
+<!-- ═══════════════ 3. QUE TOMA DE CADA UNO ═══════════════ -->
+<section id="que-toma">
+  <div class="section-header">
+    <div class="section-icon icon-blue">3</div>
+    <h2 class="sec-title">Que toma de Scrum y que de Kanban</h2>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><th>Elemento</th><th>Origen</th><th>Como se adapta en Scrumban</th></tr>
+      <tr>
+        <td><strong>Iteraciones</strong></td>
+        <td><span class="source-scrum">Scrum</span></td>
+        <td>Opcionales. Se usan para planificacion y retrospectivas, pero el trabajo fluye continuamente. No hay "Sprint Goal" fijo obligatorio.</td>
+      </tr>
+      <tr>
+        <td><strong>Tablero visual</strong></td>
+        <td><span class="source-kanban">Kanban</span></td>
+        <td>Obligatorio. Columnas representan el flujo real del trabajo con sub-columnas Doing/Done.</td>
+      </tr>
+      <tr>
+        <td><strong>WIP Limits</strong></td>
+        <td><span class="source-kanban">Kanban</span></td>
+        <td>Obligatorio. Limites explicitos por columna. Es el mecanismo principal de control de flujo.</td>
+      </tr>
+      <tr>
+        <td><strong>Daily Standup</strong></td>
+        <td><span class="source-scrum">Scrum</span></td>
+        <td>Se mantiene pero se enfoca en el tablero (derecha a izquierda), no en reporte personal.</td>
+      </tr>
+      <tr>
+        <td><strong>Roles</strong></td>
+        <td><span class="source-scrum">Scrum</span></td>
+        <td>Flexibles. PO y SM pueden existir o no. Lo importante es que las funciones (priorizacion, facilitacion) se cubran.</td>
+      </tr>
+      <tr>
+        <td><strong>Retrospectiva</strong></td>
+        <td><span class="source-scrum">Scrum</span></td>
+        <td>Se mantiene. Es la ceremonia mas valiosa. Periodicidad puede ser fija o basada en triggers.</td>
+      </tr>
+      <tr>
+        <td><strong>Metricas de flujo</strong></td>
+        <td><span class="source-kanban">Kanban</span></td>
+        <td>Lead time, cycle time, throughput y CFD reemplazan velocity y burndown.</td>
+      </tr>
+      <tr>
+        <td><strong>Planning</strong></td>
+        <td><span class="source-scrumban">Nuevo</span></td>
+        <td>On-demand: se planifica cuando el backlog "Ready" baja de un umbral, no al inicio de un Sprint.</td>
+      </tr>
+      <tr>
+        <td><strong>Estimacion</strong></td>
+        <td><span class="source-scrumban">Nuevo</span></td>
+        <td>Opcional. Si se estima, se prefiere T-Shirt sizing. Forecasting con datos historicos reemplaza velocity.</td>
+      </tr>
+      <tr>
+        <td><strong>Clases de servicio</strong></td>
+        <td><span class="source-kanban">Kanban</span></td>
+        <td>Se adoptan para manejar trabajo urgente sin romper el flujo (expedite, standard, etc.).</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════ 4. PRINCIPIOS ═══════════════ -->
+<section id="principios">
+  <div class="section-header">
+    <div class="section-icon icon-green">4</div>
+    <h2 class="sec-title">Principios de Scrumban</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">1. Visualizar todo el trabajo</div>
+      <p>El tablero es la fuente de verdad. Todo el trabajo (features, bugs, deuda tecnica, soporte) debe estar visible. Si no esta en el tablero, no existe.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">2. Limitar el WIP explicitamente</div>
+      <p>Sin WIP limits, no es Scrumban — es Scrum con un tablero bonito. Los limites fuerzan las conversaciones sobre prioridades y bloqueos.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">3. Pull, no push</div>
+      <p>Los miembros del equipo "jalan" trabajo cuando tienen capacidad. Nadie asigna tareas. Cuando terminas algo, tomas lo siguiente del tope de la columna anterior.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">4. Planificacion just-in-time</div>
+      <p>No planifiques para 2 semanas si las prioridades cambian cada 3 dias. Planifica lo justo para mantener el flujo alimentado.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">5. Mejorar continuamente con datos</div>
+      <p>Usa metricas de flujo (no sentimientos) para identificar problemas y medir el impacto de los cambios. Retrospectivas basadas en datos.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">6. Adapta el proceso, no al reves</div>
+      <p>El proceso existe para servir al equipo. Si una ceremonia no agrega valor, eliminala. Si necesitas una nueva, creala. No seas dogmatico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 5. TABLERO ═══════════════ -->
+<section id="tablero">
+  <div class="section-header">
+    <div class="section-icon icon-orange">5</div>
+    <h2 class="sec-title">El Tablero Scrumban</h2>
+  </div>
+
+  <p>El tablero Scrumban es mas detallado que un tablero Scrum tipico. Incluye sub-columnas y un "bucket" de planificacion:</p>
+
+  <div class="card">
+    <table>
+      <tr>
+        <th>Backlog</th>
+        <th>Ready (WIP: 5)</th>
+        <th colspan="2">Desarrollo (WIP: 4)</th>
+        <th colspan="2">Review (WIP: 3)</th>
+        <th>Done</th>
+      </tr>
+      <tr>
+        <td rowspan="2">Ideas y features priorizadas por el PO. Sin limite.</td>
+        <td rowspan="2">Items refinados, listos para ser jalados. <strong>Trigger de planificacion</strong> cuando baja de 3.</td>
+        <td><strong>Doing</strong></td>
+        <td><strong>Done</strong></td>
+        <td><strong>Doing</strong></td>
+        <td><strong>Done</strong></td>
+        <td rowspan="2">Entregado a produccion.</td>
+      </tr>
+      <tr>
+        <td>En desarrollo activo</td>
+        <td>Esperando review</td>
+        <td>En review/QA</td>
+        <td>Listo para deploy</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>El concepto de "Trigger" de planificacion</h3>
+  <div class="card">
+    <p>En Scrumban, no planificas cada 2 semanas. Planificas <strong>cuando la columna "Ready" baja de un umbral</strong>:</p>
+    <ul>
+      <li>Si "Ready" tiene capacidad para 5 items y baja a 3 &rarr; <strong>trigger!</strong> Se convoca una sesion de planificacion</li>
+      <li>En la sesion, el PO prioriza y el equipo refina suficientes items para llenar "Ready" de nuevo</li>
+      <li>La sesion es mas corta que un Sprint Planning porque es incremental</li>
+    </ul>
+    <div class="alert alert-info">
+      <strong>Esto es "planificacion just-in-time":</strong> no desperdicias tiempo refinando items que quizas nunca se hagan. Solo refinas lo que esta proximo a trabajarse.
+    </div>
+  </div>
+
+  <h3>Tablero con carriles (swimlanes)</h3>
+  <p>Es comun agregar carriles horizontales para separar tipos de trabajo:</p>
+  <table>
+    <tr><th></th><th>Ready</th><th>Desarrollo</th><th>Review</th><th>Done</th></tr>
+    <tr><td style="color:#ff7b72;font-weight:700;">Expedite (WIP: 1)</td><td></td><td>Bug critico #452</td><td></td><td></td></tr>
+    <tr><td style="color:#58a6ff;font-weight:700;">Features</td><td>Feature A, Feature B</td><td>Feature C</td><td>Feature D</td><td>Feature E</td></tr>
+    <tr><td style="color:#8b949e;font-weight:700;">Tech Debt</td><td>Refactor auth</td><td></td><td></td><td>Upgrade deps</td></tr>
+  </table>
+
+  <div class="alert alert-success">
+    <strong>Pro tip:</strong> Reserva un porcentaje de capacidad por carril. Ej: 60% features, 20% bugs, 20% tech debt. Esto garantiza que la deuda tecnica no se ignore eternamente.
+  </div>
+</section>
+
+<!-- ═══════════════ 6. PLANNING ON-DEMAND ═══════════════ -->
+<section id="planning">
+  <div class="section-header">
+    <div class="section-icon icon-blue">6</div>
+    <h2 class="sec-title">Planning On-Demand vs Sprint Planning</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="color: #58a6ff;">Sprint Planning (Scrum)</div>
+      <ul>
+        <li>Cada 1-4 semanas, al inicio del Sprint</li>
+        <li>Se seleccionan items para todo el Sprint</li>
+        <li>Se estima y se compromete un Sprint Goal</li>
+        <li>Duracion: 2-8 horas</li>
+        <li>Si las prioridades cambian: mala suerte hasta el proximo Sprint</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: #bc8cff;">Planning On-Demand (Scrumban)</div>
+      <ul>
+        <li>Cuando "Ready" baja del umbral (trigger)</li>
+        <li>Se seleccionan solo los proximos items</li>
+        <li>No hay compromiso de Sprint, solo priorizacion</li>
+        <li>Duracion: 30-60 minutos</li>
+        <li>Si las prioridades cambian: se re-ordena "Ready" inmediatamente</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Pasos del Planning On-Demand</h3>
+  <ol>
+    <li><strong>Trigger:</strong> La columna "Ready" baja del umbral definido</li>
+    <li><strong>Convocatoria:</strong> PO + equipo se reunen (30-60 min)</li>
+    <li><strong>Priorizacion:</strong> PO presenta los candidatos del backlog ordenados por valor</li>
+    <li><strong>Refinamiento rapido:</strong> El equipo aclara criterios de aceptacion, identifica dependencias</li>
+    <li><strong>Sizing (opcional):</strong> T-Shirt sizing rapido si se desea</li>
+    <li><strong>Pull to Ready:</strong> Items refinados entran a "Ready" hasta llenar el umbral</li>
+  </ol>
+
+  <div class="alert alert-warn">
+    <strong>El trigger es clave.</strong> Sin el, el planning on-demand se convierte en "planificamos cuando se nos ocurre", que es caos. El trigger convierte el caos en un sistema pull de planificacion.
+  </div>
+</section>
+
+<!-- ═══════════════ 7. WIP LIMITS ═══════════════ -->
+<section id="wip">
+  <div class="section-header">
+    <div class="section-icon icon-red">7</div>
+    <h2 class="sec-title">WIP Limits en Scrumban</h2>
+  </div>
+
+  <p>En Scrum puro, el WIP esta implicitamente limitado por la capacidad del Sprint. En Scrumban, los WIP limits son <strong>explicitos por columna</strong>, como en Kanban.</p>
+
+  <h3>Guia para definir WIP limits</h3>
+  <div class="card">
+    <table>
+      <tr><th>Columna</th><th>Formula sugerida</th><th>Ejemplo (equipo de 5)</th></tr>
+      <tr><td>Ready</td><td>Throughput semanal x 1.5</td><td>Si completan 6/semana: WIP = 9</td></tr>
+      <tr><td>Desarrollo</td><td>Num. developers (o +1)</td><td>3 devs: WIP = 3-4</td></tr>
+      <tr><td>Review/QA</td><td>Num. reviewers + 1</td><td>2 reviewers: WIP = 3</td></tr>
+      <tr><td>Deploy</td><td>1-2</td><td>WIP = 2</td></tr>
+    </table>
+  </div>
+
+  <h3>WIP limit global (opcional pero poderoso)</h3>
+  <p>Ademas de limites por columna, puedes tener un <strong>WIP limit total del sistema</strong>. Ej: maximo 12 items en todo el tablero (excluyendo Backlog y Done). Esto pone un techo al trabajo en progreso total.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Que pasa cuando se alcanza el WIP limit?</div>
+      <ol>
+        <li><strong>STOP</strong> — No empieces nada nuevo en esa columna</li>
+        <li><strong>LOOK</strong> — Mira el tablero. Hay algo bloqueado? Alguien necesita ayuda?</li>
+        <li><strong>HELP</strong> — Ayuda a mover items existentes: pair programming, code review, testing, desbloquear dependencias</li>
+        <li><strong>PULL</strong> — Cuando un item se mueve adelante, se libera espacio y puedes jalar uno nuevo</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-title">Evolucion de WIP limits</div>
+      <p>Los WIP limits no son estaticos. Revisalos en cada retrospectiva:</p>
+      <ul>
+        <li><strong>Nunca se alcanza:</strong> Baja el limite. No esta generando presion para mejorar.</li>
+        <li><strong>Se alcanza frecuentemente pero el flujo es bueno:</strong> Perfecto. Mantener.</li>
+        <li><strong>Se alcanza y todo se bloquea:</strong> El problema no es el limite, es un cuello de botella. Resuelvelo.</li>
+        <li><strong>El equipo lo ignora constantemente:</strong> Problema cultural. Discutir en retro.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 8. METRICAS ═══════════════ -->
+<section id="metricas">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">8</div>
+    <h2 class="sec-title">Metricas y Estimacion</h2>
+  </div>
+
+  <h3>Metricas primarias (de Kanban)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Lead Time</div>
+      <p>Tiempo total desde que el item entra a "Ready" hasta "Done". Es lo que el stakeholder ve. <strong>Objetivo: reducirlo y hacerlo predecible.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-title">Throughput</div>
+      <p>Items completados por semana. Es la medida real de capacidad. <strong>Reemplaza velocity</strong> — no necesitas estimar en story points.</p>
+    </div>
+  </div>
+
+  <h3>Estimacion: Optional y ligera</h3>
+  <table>
+    <tr><th>Enfoque</th><th>Cuando usarlo</th><th>Esfuerzo</th></tr>
+    <tr><td><strong>Sin estimacion (#NoEstimates)</strong></td><td>Items de tamano similar. Usa throughput historico para forecasting.</td><td>Cero</td></tr>
+    <tr><td><strong>T-Shirt Sizing</strong></td><td>Items de tamano variable. Clasifica en S/M/L y trackea throughput por talla.</td><td>Bajo</td></tr>
+    <tr><td><strong>Story Points</strong></td><td>Si el equipo ya los usa y le funcionan. No los fuerces.</td><td>Medio</td></tr>
+  </table>
+
+  <h3>Forecasting probabilistico</h3>
+  <div class="card">
+    <div class="card-title">Monte Carlo Simulation</div>
+    <p>En vez de "estimamos 40 story points para este proyecto, nuestra velocity es 20, asi que tardamos 2 Sprints", Scrumban dice:</p>
+    <ol>
+      <li>Mira el throughput historico de las ultimas 8-12 semanas</li>
+      <li>Simula 10,000 escenarios aleatorios usando esos datos</li>
+      <li>Resultado: "Hay un <strong>85% de probabilidad</strong> de completar estos 15 items antes del 15 de abril"</li>
+    </ol>
+    <p>Esto es <strong>mas preciso</strong> que story points + velocity porque usa datos reales, no estimaciones subjetivas.</p>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Herramientas para forecasting:</strong> ActionableAgile, Nave (getnave.com), o puedes construir tu propia simulacion en Python con numpy en 30 lineas.
+  </div>
+</section>
+
+<!-- ═══════════════ 9. EVENTOS ═══════════════ -->
+<section id="eventos">
+  <div class="section-header">
+    <div class="section-icon icon-orange">9</div>
+    <h2 class="sec-title">Eventos Adaptados</h2>
+  </div>
+
+  <p>Scrumban no prescribe eventos obligatorios, pero recomienda mantener los que agreguen valor:</p>
+
+  <div class="card">
+    <table>
+      <tr><th>Evento</th><th>Frecuencia</th><th>Adaptacion en Scrumban</th></tr>
+      <tr>
+        <td><strong>Standup / Kanban Meeting</strong></td>
+        <td>Diaria (15 min)</td>
+        <td>Foco en el tablero, no en las personas. Derecha a izquierda. Prioridad: bloqueados, items estancados, WIP limits alcanzados.</td>
+      </tr>
+      <tr>
+        <td><strong>Planning / Replenishment</strong></td>
+        <td>On-demand (trigger)</td>
+        <td>Cuando "Ready" baja del umbral. 30-60 min. Solo se refina lo necesario para rellenar.</td>
+      </tr>
+      <tr>
+        <td><strong>Retrospectiva</strong></td>
+        <td>Cada 2 semanas o mensual</td>
+        <td>Se mantiene. Es el motor de mejora continua. Basada en datos (metricas de flujo), no solo sentimientos.</td>
+      </tr>
+      <tr>
+        <td><strong>Review / Demo</strong></td>
+        <td>Semanal, bisemanal, o al acumular N items</td>
+        <td>No tiene que coincidir con fin de Sprint. Se puede hacer cuando hay suficiente incremento para mostrar.</td>
+      </tr>
+      <tr>
+        <td><strong>Refinamiento</strong></td>
+        <td>Continuo o en sesiones cortas</td>
+        <td>Ligado al planning on-demand. Se refina justo lo que se necesita.</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>La retrospectiva es sagrada.</strong> De todos los eventos de Scrum, la retro es el que mas equipos Scrumban conservan. Sin inspeccion y adaptacion, el proceso se estanca. Hazla basada en datos: "Nuestro lead time subio de 4 a 7 dias. Que cambio?"
+  </div>
+</section>
+
+<!-- ═══════════════ 10. CUANDO USAR SCRUMBAN ═══════════════ -->
+<section id="cuando">
+  <div class="section-header">
+    <div class="section-icon icon-green">10</div>
+    <h2 class="sec-title">Cuando usar Scrumban</h2>
+  </div>
+
+  <div class="grid-3">
+    <div class="card" style="border-top: 3px solid #3fb950;">
+      <div class="card-title" style="color: #3fb950;">Ideal para</div>
+      <ul>
+        <li>Equipos que hacen <strong>desarrollo + mantenimiento</strong></li>
+        <li>Trabajo con <strong>prioridades cambiantes</strong> (startups, soporte)</li>
+        <li>Equipos que sienten <strong>Scrum muy rigido</strong></li>
+        <li>Equipos que sienten <strong>Kanban muy suelto</strong></li>
+        <li><strong>Transicion</strong> de Scrum a Kanban (o viceversa)</li>
+        <li>Equipos con <strong>trabajo mixto</strong>: features + bugs + ops</li>
+        <li>Equipos maduros que quieren <strong>optimizar su flujo</strong></li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 3px solid #f0883e;">
+      <div class="card-title" style="color: #f0883e;">Quizas no ideal para</div>
+      <ul>
+        <li>Equipos <strong>nuevos en agile</strong> (mejor empezar con Scrum puro para aprender disciplina)</li>
+        <li>Organizaciones que requieren <strong>certificaciones</strong> especificas (SAFe, PSM)</li>
+        <li>Equipos con <strong>stakeholders que necesitan Sprint reviews regulares</strong> predecibles</li>
+        <li>Cuando <strong>Scrum puro funciona bien</strong> y no hay dolor</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top: 3px solid #58a6ff;">
+      <div class="card-title" style="color: #58a6ff;">Senales de que necesitas Scrumban</div>
+      <ul>
+        <li>"Los Sprint Goals nunca se cumplen porque entran bugs urgentes"</li>
+        <li>"Sprint Planning es una perdida de tiempo, todo cambia a los 3 dias"</li>
+        <li>"Story points no nos dicen nada util"</li>
+        <li>"Hacemos Scrum pero con muchas excepciones"</li>
+        <li>"El equipo de soporte no puede trabajar en Sprints"</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 11. TRANSICION ═══════════════ -->
+<section id="transicion">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">11</div>
+    <h2 class="sec-title">Transicion desde Scrum a Scrumban</h2>
+  </div>
+
+  <p>La transicion no es un "big bang". Es gradual y reversible. Aqui estan los pasos recomendados:</p>
+
+  <div class="card">
+    <div class="card-title">Paso 1: Visualiza tu flujo real</div>
+    <p>Reemplaza tu tablero de "To Do / In Progress / Done" por columnas que reflejen tu proceso REAL. Agrega sub-columnas Doing/Done si aplica.</p>
+    <p><span class="badge badge-green">Semana 1</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paso 2: Introduce WIP limits</div>
+    <p>Agrega WIP limits a cada columna. Empieza con limites altos (1.5x tu WIP promedio actual) y baja gradualmente.</p>
+    <p><span class="badge badge-green">Semana 2-3</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paso 3: Empieza a medir flujo</div>
+    <p>Registra lead time y throughput. No necesitas herramientas caras — una hoja de calculo funciona. Empieza a construir tu base de datos historica.</p>
+    <p><span class="badge badge-blue">Semana 3-4</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paso 4: Planning on-demand</div>
+    <p>Cambia Sprint Planning por planning on-demand con triggers. Sigue haciendo Sprints como "cadencia" pero permite que items entren y salgan del tablero cuando sea necesario.</p>
+    <p><span class="badge badge-orange">Semana 5-6</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paso 5: Elimina estimaciones (opcional)</div>
+    <p>Si tus items son de tamano similar, deja de estimar con story points. Usa throughput para forecasting. Si hay mucha variacion de tamano, usa T-Shirt sizing.</p>
+    <p><span class="badge badge-orange">Semana 7-8</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Paso 6: Adapta las ceremonias</div>
+    <p>Elimina las que no agregan valor. Ajusta frecuencia de las que si. Mantén la retro como minimo.</p>
+    <p><span class="badge badge-purple">Semana 8+</span></p>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>No elimines todo de golpe.</strong> Cada cambio es un experimento. Mide el impacto antes de hacer el siguiente. Si algo no funciona, puedes revertirlo. La transicion tipica toma 2-3 meses.
+  </div>
+</section>
+
+<!-- ═══════════════ 12. CASO PRACTICO ═══════════════ -->
+<section id="caso">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">12</div>
+    <h2 class="sec-title">Caso Practico: Equipo Producto + Soporte</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Contexto</div>
+    <p>Equipo de 6 personas en una fintech: 1 PO, 1 SM/facilitador, 3 developers, 1 QA. Hacen desarrollo de producto nuevo (60%) + soporte de produccion (30%) + deuda tecnica (10%). Intentaron Scrum puro pero los bugs de produccion destruian los Sprint Goals.</p>
+  </div>
+
+  <h3>Solucion Scrumban implementada</h3>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Tablero</div>
+      <table>
+        <tr><th>Backlog</th><th>Ready (5)</th><th>Dev (4)</th><th>Review (3)</th><th>Staging (2)</th><th>Done</th></tr>
+      </table>
+      <p>3 swimlanes: Expedite (WIP: 1), Features, Tech Debt</p>
+      <p>Trigger de planning: cuando "Ready" baja a 3 items</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Cadencias</div>
+      <ul>
+        <li><strong>Diaria:</strong> 15 min, focus en tablero</li>
+        <li><strong>Planning:</strong> On-demand (~cada 5-7 dias)</li>
+        <li><strong>Demo:</strong> Cada 2 semanas (cadencia fija para stakeholders)</li>
+        <li><strong>Retro:</strong> Cada 2 semanas, basada en metricas</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Antes vs Despues (3 meses)</h3>
+  <div class="card">
+    <table>
+      <tr><th>Metrica</th><th>Scrum puro</th><th>Scrumban</th><th>Cambio</th></tr>
+      <tr><td>Lead Time promedio</td><td>14 dias</td><td>6 dias</td><td style="color:#3fb950;font-weight:700;">-57%</td></tr>
+      <tr><td>Lead Time bugs criticos</td><td>2-3 dias (rompia Sprint)</td><td>4-8 horas (expedite)</td><td style="color:#3fb950;font-weight:700;">-85%</td></tr>
+      <tr><td>Features entregadas/mes</td><td>8-12</td><td>14-18</td><td style="color:#3fb950;font-weight:700;">+50%</td></tr>
+      <tr><td>Sprint Goal cumplido</td><td>40% de Sprints</td><td>N/A (sin Sprint Goal)</td><td>Sin frustracion</td></tr>
+      <tr><td>Tiempo en ceremonias</td><td>~10 hrs/Sprint</td><td>~5 hrs/2 semanas</td><td style="color:#3fb950;font-weight:700;">-50%</td></tr>
+      <tr><td>Predecibilidad (p85)</td><td>Impredecible</td><td>85% entregado en ≤8 dias</td><td style="color:#3fb950;font-weight:700;">Predecible</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>Clave del exito:</strong> No fue "dejar Scrum". Fue tomar lo mejor de ambos mundos: la disciplina de las retros (Scrum) + la fluidez del flujo continuo (Kanban) + WIP limits que hicieron visibles los cuellos de botella.
+  </div>
+</section>
+
+<!-- ═══════════════ 13. RESUMEN ═══════════════ -->
+<section id="resumen">
+  <div class="section-header">
+    <div class="section-icon icon-purple">13</div>
+    <h2 class="sec-title">Resumen Final</h2>
+  </div>
+
+  <div class="card" style="border-color: #bc8cff;">
+    <div class="card-title" style="font-size: 17px;">Scrumban en una pagina</div>
+    <table>
+      <tr><th>Categoria</th><th>Elementos</th></tr>
+      <tr><td><strong>De Scrum</strong></td><td>Daily standup, retrospectiva, roles (flexibles), demos periodicas</td></tr>
+      <tr><td><strong>De Kanban</strong></td><td>Tablero visual, WIP limits, metricas de flujo, clases de servicio, sistema pull</td></tr>
+      <tr><td><strong>Propio</strong></td><td>Planning on-demand con triggers, iteraciones opcionales, estimacion ligera o sin estimacion, forecasting probabilistico</td></tr>
+      <tr><td><strong>Principios</strong></td><td>Visualizar, limitar WIP, pull no push, planning just-in-time, mejorar con datos, adaptar el proceso</td></tr>
+      <tr><td><strong>Metricas</strong></td><td>Lead time, cycle time, throughput, CFD, Monte Carlo forecasting</td></tr>
+    </table>
+  </div>
+
+  <h3>El espectro Scrum ↔ Kanban</h3>
+  <div class="card">
+    <div class="pipeline" style="justify-content: center;">
+      <div class="pipeline-step" style="border-color: #58a6ff;"><strong style="color: #58a6ff;">Scrum puro</strong>Sprints fijos, roles, velocity</div>
+      <span class="pipeline-arrow">&larr;&rarr;</span>
+      <div class="pipeline-step" style="border-color: #bc8cff;"><strong style="color: #bc8cff;">Scrumban</strong>Lo mejor de ambos</div>
+      <span class="pipeline-arrow">&larr;&rarr;</span>
+      <div class="pipeline-step" style="border-color: #f0883e;"><strong style="color: #f0883e;">Kanban puro</strong>Flujo continuo, sin iteraciones</div>
+    </div>
+    <p style="text-align: center; color: #8b949e; margin-top: 10px;">Tu equipo se ubica en algun punto de este espectro. Scrumban te permite moverte libremente segun lo que necesites.</p>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Recuerda:</strong> No hay "la forma correcta" de hacer Scrumban. Lo correcto es lo que funciona para tu equipo, medido con datos, y mejorado continuamente. Empieza con lo que tienes, mejora con lo que aprendes.
+  </div>
+</section>
+
+</div>
+
+<script>
+  const links = document.querySelectorAll('#sidebar a');
+  const sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>

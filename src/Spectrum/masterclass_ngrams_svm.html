@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Masterclass — N-Gramas + SVM para Clasificación de Texto</title>
+<style>
+  :root {
+    --azul: #1a73e8;
+    --azul-oscuro: #0d47a1;
+    --verde: #34a853;
+    --naranja: #fa7b17;
+    --rojo: #ea4335;
+    --morado: #7c4dff;
+    --gris: #f8f9fa;
+    --gris-borde: #dee2e6;
+    --texto: #202124;
+    --texto-suave: #5f6368;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    scroll-behavior: smooth;
+  }
+
+  /* ── BARRA LATERAL ───────────────────────────────────────────── */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    overflow-y: auto;
+    z-index: 100;
+    padding: 20px 0;
+  }
+
+  #sidebar h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #8b949e;
+    padding: 0 20px 12px;
+    border-bottom: 1px solid #30363d;
+    margin-bottom: 8px;
+  }
+
+  #sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    color: #8b949e;
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  #sidebar a:hover, #sidebar a.active {
+    background: #1f2937;
+    color: #e6edf3;
+    border-left-color: #1a73e8;
+  }
+
+  #sidebar a .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  /* ── CONTENIDO PRINCIPAL ─────────────────────────────────────── */
+  #main {
+    margin-left: 260px;
+    padding: 48px 56px;
+    max-width: 1100px;
+  }
+
+  /* ── SECCIONES ───────────────────────────────────────────────── */
+  section {
+    margin-bottom: 80px;
+    scroll-margin-top: 24px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .icon-blue { background: #0d2137; color: #58a6ff; }
+  .icon-green { background: #0d2116; color: #3fb950; }
+  .icon-orange { background: #1f1200; color: #f0883e; }
+  .icon-purple { background: #130d23; color: #bc8cff; }
+  .icon-red { background: #2d1117; color: #ff7b72; }
+  .icon-yellow { background: #1f1700; color: #e3b341; }
+  .icon-cyan { background: #051d1d; color: #39d353; }
+
+  h1.page-title {
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #58a6ff, #bc8cff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    color: #8b949e;
+    font-size: 16px;
+    margin-bottom: 40px;
+  }
+
+  h2.sec-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #e6edf3;
+  }
+
+  h3 { font-size: 17px; font-weight: 600; color: #cdd9e5; margin: 24px 0 10px; }
+  p { line-height: 1.75; color: #cdd9e5; margin-bottom: 14px; font-size: 15px; }
+
+  /* ── CARDS ───────────────────────────────────────────────────── */
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #58a6ff;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── GRID ────────────────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+  /* ── BADGES ──────────────────────────────────────────────────── */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-blue { background: #0d2137; color: #58a6ff; border: 1px solid #1f6feb; }
+  .badge-green { background: #0d2116; color: #3fb950; border: 1px solid #238636; }
+  .badge-orange { background: #1f1200; color: #f0883e; border: 1px solid #9e6a03; }
+  .badge-purple { background: #130d23; color: #bc8cff; border: 1px solid #6e40c9; }
+  .badge-red { background: #2d1117; color: #ff7b72; border: 1px solid #b62324; }
+
+  /* ── CODIGO ──────────────────────────────────────────────────── */
+  pre {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 12px 0;
+    font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  }
+
+  code {
+    background: #1f2937;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #79c0ff;
+    font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
+  }
+
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .st { color: #a5d6ff; }
+  .nm { color: #f0883e; }
+
+  /* ── TABLAS ─────────────────────────────────────────────────── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+  }
+  th {
+    background: #1f2937;
+    color: #58a6ff;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    border-bottom: 2px solid #30363d;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #21262d;
+    color: #cdd9e5;
+  }
+  tr:hover td { background: #161b22; }
+
+  /* ── LISTAS ─────────────────────────────────────────────────── */
+  ul, ol {
+    margin: 10px 0 16px 22px;
+    line-height: 1.8;
+    color: #cdd9e5;
+    font-size: 15px;
+  }
+
+  /* ── ALERTAS ────────────────────────────────────────────────── */
+  .alert {
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .alert-info { background: #0d2137; border-left: 4px solid #58a6ff; color: #a5d6ff; }
+  .alert-warn { background: #1f1700; border-left: 4px solid #e3b341; color: #e3b341; }
+  .alert-success { background: #0d2116; border-left: 4px solid #3fb950; color: #7ee787; }
+
+  /* ── DIAGRAMA VISUAL ────────────────────────────────────────── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+  .pipeline-step {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px 20px;
+    text-align: center;
+    font-size: 13px;
+    min-width: 130px;
+  }
+  .pipeline-step strong { display: block; color: #58a6ff; margin-bottom: 4px; font-size: 14px; }
+  .pipeline-arrow {
+    font-size: 22px;
+    color: #8b949e;
+    padding: 0 6px;
+  }
+
+  /* ── MATH ────────────────────────────────────────────────────── */
+  .math {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 18px 24px;
+    margin: 14px 0;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 17px;
+    color: #e6edf3;
+    text-align: center;
+    line-height: 2;
+    overflow-x: auto;
+  }
+
+  .math .var { font-style: italic; color: #bc8cff; }
+  .math .op { color: #ff7b72; }
+  .math .fn-m { color: #79c0ff; }
+
+  /* ── RESPONSIVE ─────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px 20px; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<nav id="sidebar">
+  <h2>Masterclass N-Gramas + SVM</h2>
+  <a href="#intro"><span class="icon">1</span> Panorama General</a>
+  <a href="#nlp-basics"><span class="icon">2</span> Fundamentos de NLP</a>
+  <a href="#ngrams"><span class="icon">3</span> N-Gramas a Fondo</a>
+  <a href="#vectorizacion"><span class="icon">4</span> Vectorizacion (BoW &amp; TF-IDF)</a>
+  <a href="#svm-teoria"><span class="icon">5</span> SVM - Teoria</a>
+  <a href="#svm-kernels"><span class="icon">6</span> Kernels y Trucos</a>
+  <a href="#pipeline"><span class="icon">7</span> Pipeline Completo</a>
+  <a href="#preprocesamiento"><span class="icon">8</span> Preprocesamiento de Texto</a>
+  <a href="#feature-eng"><span class="icon">9</span> Feature Engineering</a>
+  <a href="#entrenamiento"><span class="icon">10</span> Entrenamiento y Tuning</a>
+  <a href="#evaluacion"><span class="icon">11</span> Evaluacion y Metricas</a>
+  <a href="#errores"><span class="icon">12</span> Errores Comunes</a>
+  <a href="#proyecto"><span class="icon">13</span> Proyecto Paso a Paso</a>
+  <a href="#avanzado"><span class="icon">14</span> Temas Avanzados</a>
+</nav>
+
+<!-- ═══════════════════════════ CONTENIDO ═══════════════════════════ -->
+<div id="main">
+
+<h1 class="page-title">N-Gramas + SVM</h1>
+<p class="page-subtitle">Masterclass completa: de la teoria matematica al codigo en Python. Todo lo que necesitas saber para construir un clasificador de texto robusto con N-gramas y Support Vector Machines.</p>
+
+<!-- ═══════════════ 1. PANORAMA GENERAL ═══════════════ -->
+<section id="intro">
+  <div class="section-header">
+    <div class="section-icon icon-blue">1</div>
+    <h2 class="sec-title">Panorama General: Por que N-Gramas + SVM?</h2>
+  </div>
+
+  <p>La combinacion de <strong>N-gramas</strong> como representacion de texto y <strong>SVM</strong> (Support Vector Machine) como clasificador es una de las tecnicas mas solidas y probadas en NLP clasico. Antes de los transformers, esta era la combinacion ganadora en competencias como Kaggle para tareas de clasificacion de texto.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Ventajas</div>
+      <ul>
+        <li>Rapido de entrenar (minutos, no horas)</li>
+        <li>Funciona bien con datasets pequenos (~1K-50K muestras)</li>
+        <li>Muy interpretable: puedes ver que n-gramas son importantes</li>
+        <li>No requiere GPU</li>
+        <li>SVM maneja bien espacios de alta dimensionalidad</li>
+        <li>Excelente baseline para cualquier tarea de NLP</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Cuando usarlo</div>
+      <ul>
+        <li>Clasificacion de sentimiento</li>
+        <li>Deteccion de spam</li>
+        <li>Categorizacion de documentos</li>
+        <li>Deteccion de idioma</li>
+        <li>Analisis de topicos</li>
+        <li>Cuando no tienes GPU o datos masivos</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>La idea central:</strong> Convertimos texto en vectores numericos usando n-gramas, luego SVM encuentra el hiperplano optimo que separa las clases en ese espacio vectorial de alta dimension.
+  </div>
+</section>
+
+<!-- ═══════════════ 2. FUNDAMENTOS NLP ═══════════════ -->
+<section id="nlp-basics">
+  <div class="section-header">
+    <div class="section-icon icon-green">2</div>
+    <h2 class="sec-title">Fundamentos de NLP que Debes Dominar</h2>
+  </div>
+
+  <h3>El problema fundamental</h3>
+  <p>Las maquinas no entienden texto. Solo entienden numeros. Todo en NLP se reduce a: <strong>como convertir texto en numeros de forma que capturen significado?</strong></p>
+
+  <h3>Tokenizacion</h3>
+  <p>Es el primer paso: dividir el texto en unidades. Hay varios niveles:</p>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Palabras</div>
+      <p><code>"el gato come"</code> &rarr; <code>["el", "gato", "come"]</code></p>
+      <p>La mas comun. Problemas: palabras fuera de vocabulario (OOV).</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Caracteres</div>
+      <p><code>"hola"</code> &rarr; <code>["h","o","l","a"]</code></p>
+      <p>Vocabulario pequeno (~100), pero pierde semantica.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Subpalabras</div>
+      <p><code>"jugando"</code> &rarr; <code>["jug","ando"]</code></p>
+      <p>Usado en BERT/GPT (BPE, WordPiece). No lo usaremos aqui.</p>
+    </div>
+  </div>
+
+  <h3>Vocabulario y Representacion Dispersa</h3>
+  <p>Si tu corpus tiene 50,000 palabras unicas, cada documento se representa como un vector de 50,000 dimensiones. La mayoria de valores seran 0 (el documento solo usa unas pocas palabras). Esto se llama <strong>representacion dispersa (sparse)</strong>.</p>
+
+  <div class="alert alert-warn">
+    <strong>Dato clave:</strong> SVM es particularmente bueno en espacios de alta dimension con datos dispersos. Esta es exactamente la razon por la que funciona tan bien con representaciones de texto basadas en n-gramas.
+  </div>
+</section>
+
+<!-- ═══════════════ 3. N-GRAMAS A FONDO ═══════════════ -->
+<section id="ngrams">
+  <div class="section-header">
+    <div class="section-icon icon-orange">3</div>
+    <h2 class="sec-title">N-Gramas a Fondo</h2>
+  </div>
+
+  <h3>Que es un N-Grama?</h3>
+  <p>Un <strong>n-grama</strong> es una secuencia contigua de <em>n</em> elementos de un texto. Los elementos pueden ser palabras o caracteres.</p>
+
+  <div class="card">
+    <div class="card-title">Ejemplo con la frase: "el gato negro come pescado"</div>
+    <table>
+      <tr><th>Tipo</th><th>N</th><th>Nombre</th><th>Resultado</th></tr>
+      <tr><td>Palabra</td><td>1</td><td>Unigrama</td><td><code>["el", "gato", "negro", "come", "pescado"]</code></td></tr>
+      <tr><td>Palabra</td><td>2</td><td>Bigrama</td><td><code>["el gato", "gato negro", "negro come", "come pescado"]</code></td></tr>
+      <tr><td>Palabra</td><td>3</td><td>Trigrama</td><td><code>["el gato negro", "gato negro come", "negro come pescado"]</code></td></tr>
+      <tr><td>Caracter</td><td>3</td><td>Tri-char</td><td><code>["el ", "l g", " ga", "gat", "ato", "to ", ...]</code></td></tr>
+    </table>
+  </div>
+
+  <h3>Intuicion: Por que funcionan?</h3>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Unigramas (Bag of Words)</div>
+      <p>Capturan <strong>que palabras aparecen</strong>. Si un review dice "excelente" y "recomiendo", probablemente es positivo. Pierden todo el orden.</p>
+      <p><code>"no me gusto"</code> y <code>"me gusto, no?"</code> son iguales para unigramas.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Bigramas y Trigramas</div>
+      <p>Capturan <strong>contexto local</strong>. Ahora <code>"no me"</code> y <code>"me gusto"</code> son features distintas. Distinguen <code>"no bueno"</code> de <code>"bueno"</code>.</p>
+      <p>Mas alla de trigramas rara vez ayuda (explosion combinatoria, datos dispersos).</p>
+    </div>
+  </div>
+
+  <h3>Formalizacion Matematica</h3>
+  <p>Dado un texto <em>T</em> = [w<sub>1</sub>, w<sub>2</sub>, ..., w<sub>m</sub>], el conjunto de n-gramas es:</p>
+  <div class="math">
+    <span class="fn-m">ngrams</span>(<span class="var">T</span>, <span class="var">n</span>) = { (<span class="var">w<sub>i</sub></span>, <span class="var">w<sub>i+1</sub></span>, ..., <span class="var">w<sub>i+n-1</sub></span>) | <span class="var">i</span> = 1, 2, ..., <span class="var">m</span> <span class="op">-</span> <span class="var">n</span> <span class="op">+</span> 1 }
+  </div>
+
+  <h3>N-Gramas de Caracteres vs Palabras</h3>
+  <table>
+    <tr><th>Aspecto</th><th>N-gramas de Palabras</th><th>N-gramas de Caracteres</th></tr>
+    <tr><td>Vocabulario</td><td>Grande (decenas de miles)</td><td>Pequeno (miles)</td></tr>
+    <tr><td>OOV (palabras nuevas)</td><td>No las maneja</td><td>Las descompone en sub-secuencias conocidas</td></tr>
+    <tr><td>Errores ortograficos</td><td>Genera OOV</td><td>Robusto: "buenno" comparte tri-chars con "bueno"</td></tr>
+    <tr><td>Semantica</td><td>Mas directa</td><td>Captura patrones morfologicos</td></tr>
+    <tr><td>Ideal para</td><td>Textos limpios, bien escritos</td><td>Textos con ruido, multi-idioma, deteccion de idioma</td></tr>
+  </table>
+
+  <div class="alert alert-success">
+    <strong>Pro tip:</strong> En la practica, combinar n-gramas de palabras (1,2) con n-gramas de caracteres (3,5) suele dar los mejores resultados. <code>TfidfVectorizer</code> de scikit-learn soporta ambos con el parametro <code>analyzer</code>.
+  </div>
+
+  <h3>Codigo: Extraer N-Gramas manualmente</h3>
+  <pre><code><span class="kw">def</span> <span class="fn">get_ngrams</span>(text, n):
+    <span class="st">"""Extrae n-gramas de palabras de un texto."""</span>
+    words = text.lower().split()
+    <span class="kw">return</span> [<span class="st">' '</span>.join(words[i:i+n]) <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="fn">len</span>(words) - n + <span class="nm">1</span>)]
+
+texto = <span class="st">"el servicio fue muy malo y lento"</span>
+
+<span class="fn">print</span>(<span class="st">"Unigramas:"</span>, get_ngrams(texto, <span class="nm">1</span>))
+<span class="cm"># ['el', 'servicio', 'fue', 'muy', 'malo', 'y', 'lento']</span>
+
+<span class="fn">print</span>(<span class="st">"Bigramas:"</span>, get_ngrams(texto, <span class="nm">2</span>))
+<span class="cm"># ['el servicio', 'servicio fue', 'fue muy', 'muy malo', 'malo y', 'y lento']</span>
+
+<span class="fn">print</span>(<span class="st">"Trigramas:"</span>, get_ngrams(texto, <span class="nm">3</span>))
+<span class="cm"># ['el servicio fue', 'servicio fue muy', 'fue muy malo', 'muy malo y', 'malo y lento']</span></code></pre>
+</section>
+
+<!-- ═══════════════ 4. VECTORIZACION ═══════════════ -->
+<section id="vectorizacion">
+  <div class="section-header">
+    <div class="section-icon icon-purple">4</div>
+    <h2 class="sec-title">Vectorizacion: Bag of Words y TF-IDF</h2>
+  </div>
+
+  <p>Una vez que sabemos extraer n-gramas, necesitamos convertirlos en vectores numericos. Hay dos enfoques principales:</p>
+
+  <h3>Bag of Words (BoW) - CountVectorizer</h3>
+  <p>Cuenta cuantas veces aparece cada n-grama en el documento.</p>
+
+  <div class="card">
+    <div class="card-title">Ejemplo con 2 documentos</div>
+    <p>D1: <code>"el gato come"</code> &nbsp;|&nbsp; D2: <code>"el perro come mucho"</code></p>
+    <table>
+      <tr><th></th><th>el</th><th>gato</th><th>come</th><th>perro</th><th>mucho</th></tr>
+      <tr><td><strong>D1</strong></td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+      <tr><td><strong>D2</strong></td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td></tr>
+    </table>
+  </div>
+
+  <h3>El Problema con BoW Puro</h3>
+  <p>Palabras como "el", "de", "la" aparecen en TODOS los documentos. Tienen conteos altos pero cero poder discriminativo. Aqui entra TF-IDF.</p>
+
+  <h3>TF-IDF (Term Frequency - Inverse Document Frequency)</h3>
+  <p>Pesa cada termino segun que tan importante es para un documento especifico relativo al corpus completo.</p>
+
+  <div class="math">
+    <span class="fn-m">TF-IDF</span>(<span class="var">t</span>, <span class="var">d</span>) = <span class="fn-m">TF</span>(<span class="var">t</span>, <span class="var">d</span>) <span class="op">&times;</span> <span class="fn-m">IDF</span>(<span class="var">t</span>)
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">TF - Term Frequency</div>
+      <div class="math" style="font-size:15px; text-align:left;">
+        <span class="fn-m">TF</span>(<span class="var">t</span>, <span class="var">d</span>) = frecuencia del termino <span class="var">t</span> en documento <span class="var">d</span>
+      </div>
+      <p>Cuantas veces aparece la palabra en ESTE documento. Mas apariciones = mas relevante para este documento.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">IDF - Inverse Document Frequency</div>
+      <div class="math" style="font-size:15px; text-align:left;">
+        <span class="fn-m">IDF</span>(<span class="var">t</span>) = log(<span class="var">N</span> / <span class="var">df<sub>t</sub></span>) + 1
+      </div>
+      <p>Donde <em>N</em> = total de documentos, <em>df<sub>t</sub></em> = documentos que contienen <em>t</em>. Penaliza palabras que aparecen en muchos documentos.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Intuicion:</strong> Una palabra que aparece mucho en UN documento pero poco en el corpus general es muy discriminativa. "tensorflow" en un articulo de ML es informativa. "el" aparece en todos los articulos, asi que IDF la penaliza.
+  </div>
+
+  <h3>scikit-learn: TfidfVectorizer con N-gramas</h3>
+  <pre><code><span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+
+<span class="cm"># Unigramas + Bigramas, maximo 50,000 features</span>
+vectorizer = TfidfVectorizer(
+    ngram_range=(<span class="nm">1</span>, <span class="nm">2</span>),        <span class="cm"># unigramas y bigramas</span>
+    max_features=<span class="nm">50000</span>,          <span class="cm"># limitar vocabulario</span>
+    min_df=<span class="nm">2</span>,                    <span class="cm"># ignorar terminos que aparecen en &lt;2 docs</span>
+    max_df=<span class="nm">0.95</span>,                 <span class="cm"># ignorar terminos en &gt;95% de docs</span>
+    sublinear_tf=<span class="kw">True</span>,           <span class="cm"># aplica 1 + log(tf) en vez de tf crudo</span>
+    strip_accents=<span class="st">'unicode'</span>,     <span class="cm"># normalizar acentos</span>
+)
+
+<span class="cm"># X_train es una lista de strings</span>
+X_train_tfidf = vectorizer.fit_transform(X_train)  <span class="cm"># sparse matrix</span>
+X_test_tfidf  = vectorizer.transform(X_test)        <span class="cm"># solo transform!</span>
+
+<span class="fn">print</span>(X_train_tfidf.shape)
+<span class="cm"># (10000, 50000) - 10K documentos, 50K features</span></code></pre>
+
+  <h3>Parametros Criticos del Vectorizer</h3>
+  <table>
+    <tr><th>Parametro</th><th>Que hace</th><th>Valor recomendado</th></tr>
+    <tr><td><code>ngram_range</code></td><td>Rango de n-gramas a extraer</td><td><code>(1,2)</code> o <code>(1,3)</code></td></tr>
+    <tr><td><code>max_features</code></td><td>Limita el vocabulario a los N mas frecuentes</td><td>20K-100K</td></tr>
+    <tr><td><code>min_df</code></td><td>Frecuencia minima de documento</td><td>2-5</td></tr>
+    <tr><td><code>max_df</code></td><td>Frecuencia maxima de documento (filtra stopwords)</td><td>0.90-0.99</td></tr>
+    <tr><td><code>sublinear_tf</code></td><td>Aplica log al TF (suaviza frecuencias altas)</td><td><code>True</code> siempre</td></tr>
+    <tr><td><code>analyzer</code></td><td><code>'word'</code> o <code>'char'</code> o <code>'char_wb'</code></td><td><code>'word'</code> por defecto</td></tr>
+    <tr><td><code>strip_accents</code></td><td>Normalizar acentos</td><td><code>'unicode'</code> para espanol</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════ 5. SVM TEORIA ═══════════════ -->
+<section id="svm-teoria">
+  <div class="section-header">
+    <div class="section-icon icon-red">5</div>
+    <h2 class="sec-title">SVM - La Teoria Esencial</h2>
+  </div>
+
+  <h3>La Idea Central</h3>
+  <p>SVM busca el <strong>hiperplano</strong> que separa las clases con el <strong>margen maximo</strong>. El margen es la distancia entre el hiperplano y los puntos mas cercanos de cada clase (los <strong>vectores de soporte</strong>).</p>
+
+  <div class="card">
+    <div class="card-title">Analogia Visual (2D)</div>
+    <p>Imagina puntos rojos (clase A) y puntos azules (clase B) en un plano. Hay muchas lineas que los separan. SVM encuentra la linea que deja el <strong>mayor espacio</strong> entre ambos grupos. Esa "banda" ancha es el margen, y los puntos que la tocan son los vectores de soporte.</p>
+    <pre><code>         Clase A (o)          |          Clase B (x)
+                               |
+       o     o                 |                x      x
+          o      o   &lt;-- SV    |    SV --&gt;   x
+       o     o       |&lt;-margen-&gt;|        x      x
+          o          |         |         |    x
+                     |   HIPERPLANO      |
+</code></pre>
+  </div>
+
+  <h3>Formulacion Matematica</h3>
+  <p>El hiperplano se define como:</p>
+  <div class="math">
+    <span class="var">w</span> <span class="op">&middot;</span> <span class="var">x</span> + <span class="var">b</span> = 0
+  </div>
+  <p>Donde <strong>w</strong> es el vector de pesos (normal al hiperplano) y <strong>b</strong> es el sesgo. El objetivo es:</p>
+
+  <div class="math" style="text-align: left; font-size: 15px;">
+    <strong>Minimizar:</strong> &frac12; ||<span class="var">w</span>||<sup>2</sup><br><br>
+    <strong>Sujeto a:</strong> <span class="var">y<sub>i</sub></span>(<span class="var">w</span> <span class="op">&middot;</span> <span class="var">x<sub>i</sub></span> + <span class="var">b</span>) <span class="op">&ge;</span> 1 &nbsp;&nbsp; para todo <span class="var">i</span>
+  </div>
+
+  <p>Minimizar ||w||<sup>2</sup> equivale a <strong>maximizar el margen</strong> (que es 2/||w||).</p>
+
+  <h3>Soft Margin: El Parametro C</h3>
+  <p>En datos reales, las clases no son perfectamente separables. Se permite que algunos puntos violen el margen:</p>
+
+  <div class="math" style="text-align: left; font-size: 15px;">
+    <strong>Minimizar:</strong> &frac12; ||<span class="var">w</span>||<sup>2</sup> + <span class="var">C</span> <span class="op">&sum;</span> <span class="var">&xi;<sub>i</sub></span>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">C grande (ej: 10, 100)</div>
+      <p>Penaliza mucho las violaciones. El modelo intenta clasificar todo correctamente. <strong>Riesgo: overfitting</strong>.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">C pequeno (ej: 0.01, 0.1)</div>
+      <p>Tolera mas errores en entrenamiento a cambio de un margen mas amplio. <strong>Mas generalizacion</strong>.</p>
+    </div>
+  </div>
+
+  <h3>Por que SVM es perfecto para texto?</h3>
+  <ol>
+    <li><strong>Alta dimensionalidad:</strong> TF-IDF genera vectores de 50K+ dimensiones. Muchos algoritmos sufren, SVM no.</li>
+    <li><strong>Datos dispersos:</strong> Los vectores de texto son ~99% ceros. SVM trabaja con productos punto, que son eficientes en sparse.</li>
+    <li><strong>Pocos vectores de soporte:</strong> La decision depende solo de los documentos "fronterizos", no de todos.</li>
+    <li><strong>Regularizacion natural:</strong> Maximizar el margen es una forma de regularizacion implicita.</li>
+  </ol>
+</section>
+
+<!-- ═══════════════ 6. KERNELS ═══════════════ -->
+<section id="svm-kernels">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">6</div>
+    <h2 class="sec-title">Kernels y el Truco del Kernel</h2>
+  </div>
+
+  <h3>Que pasa si los datos no son linealmente separables?</h3>
+  <p>El <strong>truco del kernel</strong> proyecta los datos a un espacio de mayor dimension donde SI son separables, sin calcular explicitamente esa proyeccion.</p>
+
+  <div class="math">
+    <span class="fn-m">K</span>(<span class="var">x<sub>i</sub></span>, <span class="var">x<sub>j</sub></span>) = <span class="var">&phi;</span>(<span class="var">x<sub>i</sub></span>) <span class="op">&middot;</span> <span class="var">&phi;</span>(<span class="var">x<sub>j</sub></span>)
+  </div>
+
+  <p>El kernel calcula el producto punto en el espacio transformado directamente, sin pasar por la transformacion.</p>
+
+  <div class="card">
+    <div class="card-title">Kernels Principales</div>
+    <table>
+      <tr><th>Kernel</th><th>Formula</th><th>Cuando usarlo</th></tr>
+      <tr>
+        <td><strong>Lineal</strong></td>
+        <td>K(x,y) = x &middot; y</td>
+        <td>Texto/NLP (datos de alta dimension, ya son linealmente separables)</td>
+      </tr>
+      <tr>
+        <td><strong>RBF (Gaussiano)</strong></td>
+        <td>K(x,y) = exp(-&gamma;||x-y||<sup>2</sup>)</td>
+        <td>Datos numericos de baja dimension, relaciones no lineales</td>
+      </tr>
+      <tr>
+        <td><strong>Polinomial</strong></td>
+        <td>K(x,y) = (&gamma; x&middot;y + r)<sup>d</sup></td>
+        <td>Cuando hay interacciones entre features</td>
+      </tr>
+      <tr>
+        <td><strong>Sigmoide</strong></td>
+        <td>K(x,y) = tanh(&gamma; x&middot;y + r)</td>
+        <td>Similar a una red neuronal, poco usado</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Para texto, usa kernel lineal.</strong> Con datos TF-IDF de alta dimension, el kernel lineal es casi siempre igual o mejor que RBF, y es <strong>ordenes de magnitud mas rapido</strong>. Usa <code>LinearSVC</code> o <code>SGDClassifier</code>, no <code>SVC(kernel='rbf')</code>.
+  </div>
+
+  <h3>LinearSVC vs SVC</h3>
+  <table>
+    <tr><th>Clase</th><th>Complejidad</th><th>Texto?</th><th>Notas</th></tr>
+    <tr><td><code>SVC(kernel='linear')</code></td><td>O(n<sup>2</sup>) - O(n<sup>3</sup>)</td><td>Lento</td><td>Usa libsvm. Para &lt;10K muestras</td></tr>
+    <tr><td><code>LinearSVC</code></td><td>O(n)</td><td>Ideal</td><td>Usa liblinear. Escala a millones</td></tr>
+    <tr><td><code>SGDClassifier(loss='hinge')</code></td><td>O(n)</td><td>Ideal</td><td>SGD. El mas rapido. Online learning.</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════ 7. PIPELINE ═══════════════ -->
+<section id="pipeline">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">7</div>
+    <h2 class="sec-title">Pipeline Completo: De Texto a Prediccion</h2>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipeline-step"><strong>Texto crudo</strong>"me encanto el servicio"</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>Preprocesamiento</strong>limpieza, lowercase</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>TF-IDF + N-gramas</strong>vector numerico sparse</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>SVM (LinearSVC)</strong>clasificacion</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>Prediccion</strong>Positivo / Negativo</div>
+  </div>
+
+  <h3>En scikit-learn con Pipeline</h3>
+  <pre><code><span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> LinearSVC
+
+pipeline = Pipeline([
+    (<span class="st">'tfidf'</span>, TfidfVectorizer(
+        ngram_range=(<span class="nm">1</span>, <span class="nm">2</span>),
+        max_features=<span class="nm">50000</span>,
+        sublinear_tf=<span class="kw">True</span>,
+        min_df=<span class="nm">2</span>,
+        max_df=<span class="nm">0.95</span>,
+    )),
+    (<span class="st">'svm'</span>, LinearSVC(
+        C=<span class="nm">1.0</span>,
+        class_weight=<span class="st">'balanced'</span>,
+        max_iter=<span class="nm">10000</span>,
+    )),
+])
+
+<span class="cm"># Entrenar</span>
+pipeline.fit(X_train, y_train)
+
+<span class="cm"># Predecir</span>
+y_pred = pipeline.predict(X_test)
+
+<span class="cm"># Evaluar</span>
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> classification_report
+<span class="fn">print</span>(classification_report(y_test, y_pred))</code></pre>
+
+  <div class="alert alert-success">
+    <strong>Siempre usa Pipeline.</strong> Encapsula vectorizer + modelo, evita data leakage (el vectorizer solo ve datos de entrenamiento), y facilita cross-validation y deployment con <code>joblib</code>.
+  </div>
+</section>
+
+<!-- ═══════════════ 8. PREPROCESAMIENTO ═══════════════ -->
+<section id="preprocesamiento">
+  <div class="section-header">
+    <div class="section-icon icon-blue">8</div>
+    <h2 class="sec-title">Preprocesamiento de Texto</h2>
+  </div>
+
+  <p>El preprocesamiento puede mejorar o destruir tu modelo. Aqui tienes las tecnicas ordenadas por importancia:</p>
+
+  <h3>Tecnicas esenciales</h3>
+  <div class="card">
+    <div class="card-title">1. Lowercase</div>
+    <p>Convierte todo a minusculas. <code>"Bueno"</code>, <code>"BUENO"</code>, <code>"bueno"</code> se vuelven una sola feature.</p>
+    <pre><code>text = text.lower()</code></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Limpiar ruido</div>
+    <p>Eliminar URLs, emails, HTML, menciones (@), hashtags (o no, depende del contexto).</p>
+    <pre><code><span class="kw">import</span> re
+
+<span class="kw">def</span> <span class="fn">clean_text</span>(text):
+    text = text.lower()
+    text = re.sub(<span class="st">r'http\S+'</span>, <span class="st">''</span>, text)          <span class="cm"># URLs</span>
+    text = re.sub(<span class="st">r'&lt;[^&gt;]+&gt;'</span>, <span class="st">''</span>, text)          <span class="cm"># HTML</span>
+    text = re.sub(<span class="st">r'[^\w\s]'</span>, <span class="st">' '</span>, text)          <span class="cm"># puntuacion</span>
+    text = re.sub(<span class="st">r'\d+'</span>, <span class="st">' NUM '</span>, text)          <span class="cm"># numeros &rarr; token generico</span>
+    text = re.sub(<span class="st">r'\s+'</span>, <span class="st">' '</span>, text).strip()    <span class="cm"># espacios multiples</span>
+    <span class="kw">return</span> text</code></pre>
+  </div>
+
+  <h3>Tecnicas opcionales (probar con validacion)</h3>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Stopwords</div>
+      <p>Eliminar "el", "de", "la"... Con TF-IDF y <code>max_df=0.95</code> ya se filtran implicitamente. Quitar stopwords puede romper bigramas utiles como <code>"no bueno"</code>.</p>
+      <p><span class="badge badge-orange">Probar, no asumir</span></p>
+    </div>
+    <div class="card">
+      <div class="card-title">Stemming / Lemmatizacion</div>
+      <p><strong>Stemming:</strong> corta sufijos brutalmente. <code>"corriendo"</code> &rarr; <code>"corr"</code>.<br>
+      <strong>Lematizacion:</strong> reduce a forma base. <code>"corriendo"</code> &rarr; <code>"correr"</code>.</p>
+      <p>Util en vocabularios pequenos. Puede perder informacion en bigramas.</p>
+      <p><span class="badge badge-orange">Probar, no asumir</span></p>
+    </div>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Regla de oro:</strong> Menos preprocesamiento es mejor al inicio. Empieza con lowercase + limpiar ruido. Agrega complejidad solo si la validacion lo justifica.
+  </div>
+</section>
+
+<!-- ═══════════════ 9. FEATURE ENGINEERING ═══════════════ -->
+<section id="feature-eng">
+  <div class="section-header">
+    <div class="section-icon icon-green">9</div>
+    <h2 class="sec-title">Feature Engineering para Texto</h2>
+  </div>
+
+  <p>Ademas de los n-gramas TF-IDF, puedes agregar features adicionales:</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Features basadas en el texto</div>
+      <ul>
+        <li>Longitud del texto (num. caracteres)</li>
+        <li>Numero de palabras</li>
+        <li>Numero de signos de exclamacion/interrogacion</li>
+        <li>Proporcion de mayusculas</li>
+        <li>Numero de emojis</li>
+        <li>Presencia de negaciones</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Combinar con TF-IDF</div>
+      <pre><code><span class="kw">from</span> scipy.sparse <span class="kw">import</span> hstack
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># Features extra</span>
+lengths = np.array([
+    <span class="fn">len</span>(t) <span class="kw">for</span> t <span class="kw">in</span> X_train
+]).reshape(-<span class="nm">1</span>, <span class="nm">1</span>)
+
+<span class="cm"># Combinar sparse + dense</span>
+X_combined = hstack([
+    X_train_tfidf,
+    lengths
+])</code></pre>
+    </div>
+  </div>
+
+  <h3>Combinar N-gramas de palabras + caracteres</h3>
+  <pre><code><span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline, FeatureUnion
+
+feature_union = FeatureUnion([
+    (<span class="st">'word'</span>, TfidfVectorizer(
+        analyzer=<span class="st">'word'</span>,
+        ngram_range=(<span class="nm">1</span>, <span class="nm">2</span>),
+        max_features=<span class="nm">40000</span>,
+        sublinear_tf=<span class="kw">True</span>,
+    )),
+    (<span class="st">'char'</span>, TfidfVectorizer(
+        analyzer=<span class="st">'char_wb'</span>,       <span class="cm"># char_wb = solo dentro de limites de palabra</span>
+        ngram_range=(<span class="nm">3</span>, <span class="nm">5</span>),
+        max_features=<span class="nm">30000</span>,
+        sublinear_tf=<span class="kw">True</span>,
+    )),
+])
+
+pipeline = Pipeline([
+    (<span class="st">'features'</span>, feature_union),
+    (<span class="st">'svm'</span>, LinearSVC(C=<span class="nm">1.0</span>, class_weight=<span class="st">'balanced'</span>)),
+])</code></pre>
+</section>
+
+<!-- ═══════════════ 10. ENTRENAMIENTO ═══════════════ -->
+<section id="entrenamiento">
+  <div class="section-header">
+    <div class="section-icon icon-orange">10</div>
+    <h2 class="sec-title">Entrenamiento y Hyperparameter Tuning</h2>
+  </div>
+
+  <h3>Cross-Validation: La base de todo tuning</h3>
+  <p>Nunca evalues en los mismos datos que entrenas. Usa Stratified K-Fold para mantener la proporcion de clases:</p>
+
+  <pre><code><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> cross_val_score, StratifiedKFold
+
+cv = StratifiedKFold(n_splits=<span class="nm">5</span>, shuffle=<span class="kw">True</span>, random_state=<span class="nm">42</span>)
+scores = cross_val_score(pipeline, X_train, y_train, cv=cv, scoring=<span class="st">'f1_macro'</span>)
+<span class="fn">print</span>(<span class="st">f"F1 medio: {scores.mean():.4f} (+/- {scores.std():.4f})"</span>)</code></pre>
+
+  <h3>Grid Search: Buscar los mejores hiperparametros</h3>
+  <pre><code><span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> GridSearchCV
+
+param_grid = {
+    <span class="st">'tfidf__ngram_range'</span>: [(<span class="nm">1</span>,<span class="nm">1</span>), (<span class="nm">1</span>,<span class="nm">2</span>), (<span class="nm">1</span>,<span class="nm">3</span>)],
+    <span class="st">'tfidf__max_features'</span>: [<span class="nm">20000</span>, <span class="nm">50000</span>, <span class="nm">100000</span>],
+    <span class="st">'tfidf__sublinear_tf'</span>: [<span class="kw">True</span>, <span class="kw">False</span>],
+    <span class="st">'svm__C'</span>: [<span class="nm">0.1</span>, <span class="nm">0.5</span>, <span class="nm">1.0</span>, <span class="nm">5.0</span>, <span class="nm">10.0</span>],
+}
+
+grid = GridSearchCV(
+    pipeline,
+    param_grid,
+    cv=<span class="nm">5</span>,
+    scoring=<span class="st">'f1_macro'</span>,
+    n_jobs=-<span class="nm">1</span>,              <span class="cm"># usar todos los cores</span>
+    verbose=<span class="nm">1</span>,
+)
+
+grid.fit(X_train, y_train)
+<span class="fn">print</span>(<span class="st">f"Mejores params: {grid.best_params_}"</span>)
+<span class="fn">print</span>(<span class="st">f"Mejor F1: {grid.best_score_:.4f}"</span>)</code></pre>
+
+  <h3>Que hiperparametros importan mas?</h3>
+  <table>
+    <tr><th>Parametro</th><th>Impacto</th><th>Rango tipico</th></tr>
+    <tr><td><code>C</code> (SVM)</td><td>Alto</td><td>0.01 - 100</td></tr>
+    <tr><td><code>ngram_range</code></td><td>Alto</td><td>(1,1), (1,2), (1,3)</td></tr>
+    <tr><td><code>max_features</code></td><td>Medio</td><td>10K - 200K</td></tr>
+    <tr><td><code>min_df</code></td><td>Medio</td><td>1 - 10</td></tr>
+    <tr><td><code>sublinear_tf</code></td><td>Medio</td><td>True / False</td></tr>
+    <tr><td><code>max_df</code></td><td>Bajo</td><td>0.85 - 0.99</td></tr>
+  </table>
+
+  <div class="alert alert-info">
+    <strong>Tip:</strong> Si <code>GridSearchCV</code> es muy lento, usa <code>RandomizedSearchCV</code> con <code>n_iter=50</code>. Cubre el espacio de hiperparametros de forma eficiente.
+  </div>
+</section>
+
+<!-- ═══════════════ 11. EVALUACION ═══════════════ -->
+<section id="evaluacion">
+  <div class="section-header">
+    <div class="section-icon icon-purple">11</div>
+    <h2 class="sec-title">Evaluacion y Metricas</h2>
+  </div>
+
+  <h3>Metricas clave</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Precision</div>
+      <div class="math" style="font-size:15px;">
+        <span class="fn-m">Precision</span> = TP / (TP + FP)
+      </div>
+      <p>De todo lo que predije como positivo, cuanto realmente lo era? Alta precision = pocos falsos positivos.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Recall (Sensibilidad)</div>
+      <div class="math" style="font-size:15px;">
+        <span class="fn-m">Recall</span> = TP / (TP + FN)
+      </div>
+      <p>De todos los positivos reales, cuantos encontre? Alto recall = pocos falsos negativos.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">F1-Score</div>
+      <div class="math" style="font-size:15px;">
+        <span class="fn-m">F1</span> = 2 &times; (P &times; R) / (P + R)
+      </div>
+      <p>Media armonica de precision y recall. La metrica principal para clasificacion desbalanceada.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Accuracy</div>
+      <div class="math" style="font-size:15px;">
+        <span class="fn-m">Acc</span> = (TP + TN) / Total
+      </div>
+      <p>Proporcion de predicciones correctas. <strong>Enganosa con clases desbalanceadas.</strong> Si 95% es clase A, un modelo tonto que siempre dice "A" tiene 95% accuracy.</p>
+    </div>
+  </div>
+
+  <h3>Confusion Matrix y Classification Report</h3>
+  <pre><code><span class="kw">from</span> sklearn.metrics <span class="kw">import</span> (
+    classification_report, confusion_matrix, ConfusionMatrixDisplay
+)
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="cm"># Reporte detallado</span>
+<span class="fn">print</span>(classification_report(y_test, y_pred, target_names=label_names))
+
+<span class="cm"># Confusion matrix visual</span>
+cm = confusion_matrix(y_test, y_pred)
+disp = ConfusionMatrixDisplay(cm, display_labels=label_names)
+disp.plot(cmap=<span class="st">'Blues'</span>)
+plt.title(<span class="st">'Confusion Matrix'</span>)
+plt.show()</code></pre>
+
+  <h3>Interpretar el modelo: Features mas importantes</h3>
+  <pre><code><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># LinearSVC tiene coef_ (pesos del hiperplano)</span>
+feature_names = vectorizer.get_feature_names_out()
+coefs = pipeline.named_steps[<span class="st">'svm'</span>].coef_[<span class="nm">0</span>]  <span class="cm"># para clasificacion binaria</span>
+
+<span class="cm"># Top 20 features para cada clase</span>
+top_pos = np.argsort(coefs)[-<span class="nm">20</span>:][::-<span class="nm">1</span>]
+top_neg = np.argsort(coefs)[:<span class="nm">20</span>]
+
+<span class="fn">print</span>(<span class="st">"Top features POSITIVAS:"</span>)
+<span class="kw">for</span> i <span class="kw">in</span> top_pos:
+    <span class="fn">print</span>(<span class="st">f"  {feature_names[i]:&lt;25} {coefs[i]:.4f}"</span>)
+
+<span class="fn">print</span>(<span class="st">"\nTop features NEGATIVAS:"</span>)
+<span class="kw">for</span> i <span class="kw">in</span> top_neg:
+    <span class="fn">print</span>(<span class="st">f"  {feature_names[i]:&lt;25} {coefs[i]:.4f}"</span>)</code></pre>
+
+  <div class="alert alert-success">
+    <strong>Esto es una gran ventaja de N-gramas + SVM:</strong> puedes ver exactamente QUE palabras y frases impulsan cada prediccion. Con deep learning esto es mucho mas dificil.
+  </div>
+</section>
+
+<!-- ═══════════════ 12. ERRORES COMUNES ═══════════════ -->
+<section id="errores">
+  <div class="section-header">
+    <div class="section-icon icon-red">12</div>
+    <h2 class="sec-title">Errores Comunes (y Como Evitarlos)</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">1. Data Leakage con el Vectorizer</div>
+    <p>Hacer <code>fit_transform</code> en TODO el dataset (train + test) y luego dividir.</p>
+    <pre><code><span class="cm"># MAL - data leakage!</span>
+X_tfidf = vectorizer.fit_transform(X_all)  <span class="cm"># ve datos de test</span>
+X_train, X_test = train_test_split(X_tfidf)
+
+<span class="cm"># BIEN - sin leakage</span>
+X_train_tfidf = vectorizer.fit_transform(X_train)  <span class="cm"># solo train</span>
+X_test_tfidf  = vectorizer.transform(X_test)         <span class="cm"># solo transform</span>
+
+<span class="cm"># MEJOR - usar Pipeline (lo maneja automaticamente)</span>
+pipeline.fit(X_train, y_train)</code></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. No manejar clases desbalanceadas</div>
+    <p>Si tienes 90% positivos y 10% negativos, el modelo aprendera a decir siempre "positivo".</p>
+    <pre><code><span class="cm"># Solucion 1: class_weight</span>
+LinearSVC(class_weight=<span class="st">'balanced'</span>)
+
+<span class="cm"># Solucion 2: oversampling con SMOTE (en texto, menos comun)</span>
+<span class="cm"># Solucion 3: ajustar la metrica (usar f1_macro, no accuracy)</span></code></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Usar SVC en vez de LinearSVC para texto</div>
+    <p><code>SVC(kernel='linear')</code> escala como O(n<sup>2</sup>). Con 50K documentos puede tardar horas. <code>LinearSVC</code> tarda segundos.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">4. No escalar features numericas extras</div>
+    <p>Si combinas TF-IDF (valores 0-1) con features como longitud de texto (valores 0-5000), SVM se confunde.</p>
+    <pre><code><span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> MaxAbsScaler
+<span class="cm"># MaxAbsScaler es ideal para sparse matrices</span></code></pre>
+  </div>
+
+  <div class="card">
+    <div class="card-title">5. Overfitting con demasiados n-gramas</div>
+    <p><code>ngram_range=(1,5)</code> con <code>max_features=None</code> genera millones de features. El modelo memoriza.</p>
+    <p>Regla: usa <code>(1,2)</code> o <code>(1,3)</code> con <code>max_features</code> limitado.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">6. Ignorar max_iter en LinearSVC</div>
+    <p>El default es 1000. Con datasets grandes puede no converger. Sube a 10000-20000 si ves warnings.</p>
+    <pre><code>LinearSVC(max_iter=<span class="nm">10000</span>)</code></pre>
+  </div>
+</section>
+
+<!-- ═══════════════ 13. PROYECTO PASO A PASO ═══════════════ -->
+<section id="proyecto">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">13</div>
+    <h2 class="sec-title">Proyecto Completo Paso a Paso</h2>
+  </div>
+
+  <p>Aqui esta el codigo completo para un clasificador de sentimiento con N-gramas + SVM:</p>
+
+  <pre><code><span class="cm"># ════════════════════════════════════════════════════════</span>
+<span class="cm"># CLASIFICADOR DE TEXTO CON N-GRAMAS + SVM</span>
+<span class="cm"># ════════════════════════════════════════════════════════</span>
+
+<span class="cm"># 1. Imports</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> re
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> train_test_split, GridSearchCV, StratifiedKFold
+<span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> TfidfVectorizer
+<span class="kw">from</span> sklearn.svm <span class="kw">import</span> LinearSVC
+<span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> classification_report, confusion_matrix
+<span class="kw">import</span> joblib
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 2. Cargar datos</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+df = pd.read_csv(<span class="st">'datos.csv'</span>)  <span class="cm"># columnas: 'texto', 'etiqueta'</span>
+<span class="fn">print</span>(<span class="st">f"Dataset: {len(df)} muestras"</span>)
+<span class="fn">print</span>(df[<span class="st">'etiqueta'</span>].value_counts())
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 3. Preprocesamiento</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">preprocess</span>(text):
+    text = str(text).lower()
+    text = re.sub(<span class="st">r'http\S+'</span>, <span class="st">''</span>, text)
+    text = re.sub(<span class="st">r'&lt;[^&gt;]+&gt;'</span>, <span class="st">''</span>, text)
+    text = re.sub(<span class="st">r'[^\w\s]'</span>, <span class="st">' '</span>, text)
+    text = re.sub(<span class="st">r'\s+'</span>, <span class="st">' '</span>, text).strip()
+    <span class="kw">return</span> text
+
+df[<span class="st">'texto_limpio'</span>] = df[<span class="st">'texto'</span>].apply(preprocess)
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 4. Split train/test</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+X_train, X_test, y_train, y_test = train_test_split(
+    df[<span class="st">'texto_limpio'</span>],
+    df[<span class="st">'etiqueta'</span>],
+    test_size=<span class="nm">0.2</span>,
+    random_state=<span class="nm">42</span>,
+    stratify=df[<span class="st">'etiqueta'</span>],  <span class="cm"># mantener proporcion de clases</span>
+)
+
+<span class="fn">print</span>(<span class="st">f"Train: {len(X_train)} | Test: {len(X_test)}"</span>)
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 5. Definir Pipeline</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+pipeline = Pipeline([
+    (<span class="st">'tfidf'</span>, TfidfVectorizer(
+        ngram_range=(<span class="nm">1</span>, <span class="nm">2</span>),
+        max_features=<span class="nm">50000</span>,
+        sublinear_tf=<span class="kw">True</span>,
+        min_df=<span class="nm">2</span>,
+        max_df=<span class="nm">0.95</span>,
+        strip_accents=<span class="st">'unicode'</span>,
+    )),
+    (<span class="st">'svm'</span>, LinearSVC(
+        C=<span class="nm">1.0</span>,
+        class_weight=<span class="st">'balanced'</span>,
+        max_iter=<span class="nm">10000</span>,
+    )),
+])
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 6. Hyperparameter tuning</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+param_grid = {
+    <span class="st">'tfidf__ngram_range'</span>: [(<span class="nm">1</span>,<span class="nm">1</span>), (<span class="nm">1</span>,<span class="nm">2</span>), (<span class="nm">1</span>,<span class="nm">3</span>)],
+    <span class="st">'tfidf__max_features'</span>: [<span class="nm">30000</span>, <span class="nm">50000</span>, <span class="nm">80000</span>],
+    <span class="st">'svm__C'</span>: [<span class="nm">0.1</span>, <span class="nm">0.5</span>, <span class="nm">1.0</span>, <span class="nm">5.0</span>],
+}
+
+grid = GridSearchCV(
+    pipeline,
+    param_grid,
+    cv=StratifiedKFold(n_splits=<span class="nm">5</span>, shuffle=<span class="kw">True</span>, random_state=<span class="nm">42</span>),
+    scoring=<span class="st">'f1_macro'</span>,
+    n_jobs=-<span class="nm">1</span>,
+    verbose=<span class="nm">1</span>,
+)
+
+grid.fit(X_train, y_train)
+
+<span class="fn">print</span>(<span class="st">f"\n{'='*50}"</span>)
+<span class="fn">print</span>(<span class="st">f"Mejores parametros: {grid.best_params_}"</span>)
+<span class="fn">print</span>(<span class="st">f"Mejor F1 (CV):      {grid.best_score_:.4f}"</span>)
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 7. Evaluar en test</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+best_model = grid.best_estimator_
+y_pred = best_model.predict(X_test)
+
+<span class="fn">print</span>(<span class="st">f"\n{'='*50}"</span>)
+<span class="fn">print</span>(<span class="st">"REPORTE DE CLASIFICACION (TEST SET)"</span>)
+<span class="fn">print</span>(<span class="st">f"{'='*50}"</span>)
+<span class="fn">print</span>(classification_report(y_test, y_pred))
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 8. Features mas importantes</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+feature_names = best_model.named_steps[<span class="st">'tfidf'</span>].get_feature_names_out()
+coefs = best_model.named_steps[<span class="st">'svm'</span>].coef_
+
+<span class="cm"># Para cada clase (si es multiclase, coef_ tiene una fila por clase)</span>
+<span class="kw">for</span> i, clase <span class="kw">in</span> <span class="fn">enumerate</span>(best_model.named_steps[<span class="st">'svm'</span>].classes_):
+    <span class="kw">if</span> coefs.shape[<span class="nm">0</span>] > <span class="nm">1</span>:
+        c = coefs[i]
+    <span class="kw">else</span>:
+        c = coefs[<span class="nm">0</span>]
+    top = np.argsort(c)[-<span class="nm">10</span>:][::-<span class="nm">1</span>]
+    <span class="fn">print</span>(<span class="st">f"\nTop 10 features para '{clase}':"</span>)
+    <span class="kw">for</span> j <span class="kw">in</span> top:
+        <span class="fn">print</span>(<span class="st">f"  {feature_names[j]:&lt;30} {c[j]:.4f}"</span>)
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 9. Guardar modelo</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+joblib.dump(best_model, <span class="st">'modelo_ngrams_svm.pkl'</span>)
+<span class="fn">print</span>(<span class="st">"\nModelo guardado en 'modelo_ngrams_svm.pkl'"</span>)
+
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+<span class="cm"># 10. Usar el modelo para predecir texto nuevo</span>
+<span class="cm"># ────────────────────────────────────────────────────────</span>
+modelo = joblib.load(<span class="st">'modelo_ngrams_svm.pkl'</span>)
+
+textos_nuevos = [
+    <span class="st">"el producto es excelente, muy recomendado"</span>,
+    <span class="st">"pesimo servicio, nunca mas vuelvo"</span>,
+    <span class="st">"esta bien, nada del otro mundo"</span>,
+]
+
+<span class="cm"># Preprocesar antes de predecir</span>
+textos_limpios = [preprocess(t) <span class="kw">for</span> t <span class="kw">in</span> textos_nuevos]
+predicciones = modelo.predict(textos_limpios)
+
+<span class="kw">for</span> texto, pred <span class="kw">in</span> <span class="fn">zip</span>(textos_nuevos, predicciones):
+    <span class="fn">print</span>(<span class="st">f"  '{texto}' → {pred}"</span>)</code></pre>
+</section>
+
+<!-- ═══════════════ 14. TEMAS AVANZADOS ═══════════════ -->
+<section id="avanzado">
+  <div class="section-header">
+    <div class="section-icon icon-purple">14</div>
+    <h2 class="sec-title">Temas Avanzados</h2>
+  </div>
+
+  <h3>Multiclase: One-vs-Rest</h3>
+  <p><code>LinearSVC</code> maneja multiclase automaticamente con la estrategia <strong>One-vs-Rest (OvR)</strong>: entrena K clasificadores binarios (uno por clase). Cada uno separa "clase K vs todas las demas".</p>
+
+  <h3>Calibracion de Probabilidades</h3>
+  <p><code>LinearSVC</code> no da probabilidades directamente. Si las necesitas:</p>
+  <pre><code><span class="kw">from</span> sklearn.calibration <span class="kw">import</span> CalibratedClassifierCV
+
+calibrated = CalibratedClassifierCV(
+    LinearSVC(C=<span class="nm">1.0</span>, class_weight=<span class="st">'balanced'</span>),
+    cv=<span class="nm">5</span>,
+    method=<span class="st">'sigmoid'</span>,  <span class="cm"># Platt scaling</span>
+)
+
+calibrated.fit(X_train_tfidf, y_train)
+probs = calibrated.predict_proba(X_test_tfidf)  <span class="cm"># ahora si tienes probabilidades</span></code></pre>
+
+  <h3>SGDClassifier: SVM con Descenso de Gradiente</h3>
+  <p>Para datasets muy grandes (millones), <code>SGDClassifier</code> con <code>loss='hinge'</code> es equivalente a SVM lineal pero usa SGD para entrenar:</p>
+  <pre><code><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> SGDClassifier
+
+sgd_svm = SGDClassifier(
+    loss=<span class="st">'hinge'</span>,            <span class="cm"># esto lo hace SVM</span>
+    alpha=<span class="nm">1e-4</span>,              <span class="cm"># regularizacion (inverso de C)</span>
+    class_weight=<span class="st">'balanced'</span>,
+    max_iter=<span class="nm">1000</span>,
+    random_state=<span class="nm">42</span>,
+    n_jobs=-<span class="nm">1</span>,
+)</code></pre>
+
+  <h3>Hashing Vectorizer: Cuando el vocabulario no cabe en memoria</h3>
+  <pre><code><span class="kw">from</span> sklearn.feature_extraction.text <span class="kw">import</span> HashingVectorizer
+
+<span class="cm"># No necesita fit - aplica hashing trick</span>
+hv = HashingVectorizer(
+    n_features=<span class="nm">2</span>**<span class="nm">18</span>,        <span class="cm"># 262,144 features fijas</span>
+    ngram_range=(<span class="nm">1</span>, <span class="nm">2</span>),
+    alternate_sign=<span class="kw">True</span>,     <span class="cm"># reduce colisiones</span>
+)
+
+<span class="cm"># Ventaja: memoria constante, streaming</span>
+<span class="cm"># Desventaja: no puedes ver los feature names (es un hash)</span></code></pre>
+
+  <h3>Comparacion con otros modelos</h3>
+  <table>
+    <tr><th>Modelo</th><th>Precision tipica</th><th>Velocidad</th><th>Interpretabilidad</th></tr>
+    <tr><td><strong>N-gramas + LinearSVC</strong></td><td>Alta</td><td>Muy rapida</td><td>Alta (coef_)</td></tr>
+    <tr><td>N-gramas + Logistic Regression</td><td>~Igual a SVM</td><td>Rapida</td><td>Alta</td></tr>
+    <tr><td>N-gramas + Naive Bayes</td><td>Ligeramente menor</td><td>Muy rapida</td><td>Media</td></tr>
+    <tr><td>N-gramas + Random Forest</td><td>Menor (alta dim)</td><td>Lenta</td><td>Baja</td></tr>
+    <tr><td>BERT / Transformers</td><td>Superior (+2-5%)</td><td>Muy lenta (GPU)</td><td>Baja</td></tr>
+  </table>
+
+  <div class="alert alert-info">
+    <strong>Cuando migrar a Transformers?</strong> Si N-gramas + SVM te da 85% F1 y necesitas 90%+, considera BERT. Pero primero asegurate de haber optimizado el pipeline clasico: mejor preprocesamiento, mas datos, tuning de hiperparametros. La diferencia real suele ser 2-5%, no 20%.
+  </div>
+
+  <h3>Resumen Final</h3>
+  <div class="card" style="border-color: #58a6ff;">
+    <div class="card-title" style="font-size: 17px;">Checklist para tu modelo N-Gramas + SVM</div>
+    <ol>
+      <li>Explora y entiende tus datos (distribucion de clases, longitud de textos)</li>
+      <li>Preprocesamiento minimo: lowercase + limpieza de ruido</li>
+      <li>Usa <code>Pipeline</code> con <code>TfidfVectorizer</code> + <code>LinearSVC</code></li>
+      <li>Empieza con <code>ngram_range=(1,2)</code>, <code>max_features=50000</code>, <code>C=1.0</code></li>
+      <li>Evalua con cross-validation y <code>f1_macro</code></li>
+      <li>Haz GridSearch sobre C, ngram_range, max_features</li>
+      <li>Evalua en test set separado</li>
+      <li>Inspecciona features importantes para sanity check</li>
+      <li>Guarda con <code>joblib</code></li>
+      <li>Itera: prueba char n-gramas, ajusta preprocesamiento, agrega features</li>
+    </ol>
+  </div>
+</section>
+
+</div><!-- /main -->
+
+<!-- ═══════════════ SIDEBAR JS ═══════════════ -->
+<script>
+  const links = document.querySelectorAll('#sidebar a');
+  const sections = document.querySelectorAll('section');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>

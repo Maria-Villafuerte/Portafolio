@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Masterclass — Kanban</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    scroll-behavior: smooth;
+  }
+
+  #sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 260px; height: 100vh;
+    background: #161b22;
+    border-right: 1px solid #30363d;
+    overflow-y: auto; z-index: 100; padding: 20px 0;
+  }
+  #sidebar h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: #8b949e; padding: 0 20px 12px;
+    border-bottom: 1px solid #30363d; margin-bottom: 8px;
+  }
+  #sidebar a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 20px; color: #8b949e; text-decoration: none;
+    font-size: 13.5px; transition: all 0.15s; border-left: 3px solid transparent;
+  }
+  #sidebar a:hover, #sidebar a.active {
+    background: #1f2937; color: #e6edf3; border-left-color: #f0883e;
+  }
+  #sidebar a .icon { font-size: 16px; width: 22px; text-align: center; }
+
+  #main { margin-left: 260px; padding: 48px 56px; max-width: 1100px; }
+
+  section { margin-bottom: 80px; scroll-margin-top: 24px; }
+
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .icon-blue { background: #0d2137; color: #58a6ff; }
+  .icon-green { background: #0d2116; color: #3fb950; }
+  .icon-orange { background: #1f1200; color: #f0883e; }
+  .icon-purple { background: #130d23; color: #bc8cff; }
+  .icon-red { background: #2d1117; color: #ff7b72; }
+  .icon-yellow { background: #1f1700; color: #e3b341; }
+  .icon-cyan { background: #051d1d; color: #39d353; }
+
+  h1.page-title {
+    font-size: 38px; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #f0883e, #e3b341);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .page-subtitle { color: #8b949e; font-size: 16px; margin-bottom: 40px; }
+
+  h2.sec-title { font-size: 22px; font-weight: 700; color: #e6edf3; }
+  h3 { font-size: 17px; font-weight: 600; color: #cdd9e5; margin: 24px 0 10px; }
+  p { line-height: 1.75; color: #cdd9e5; margin-bottom: 14px; font-size: 15px; }
+
+  .card {
+    background: #161b22; border: 1px solid #30363d;
+    border-radius: 12px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; color: #58a6ff;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+  }
+  .badge-blue { background: #0d2137; color: #58a6ff; border: 1px solid #1f6feb; }
+  .badge-green { background: #0d2116; color: #3fb950; border: 1px solid #238636; }
+  .badge-orange { background: #1f1200; color: #f0883e; border: 1px solid #9e6a03; }
+  .badge-purple { background: #130d23; color: #bc8cff; border: 1px solid #6e40c9; }
+  .badge-red { background: #2d1117; color: #ff7b72; border: 1px solid #b62324; }
+
+  ul, ol { margin: 10px 0 16px 22px; line-height: 1.8; color: #cdd9e5; font-size: 15px; }
+
+  .alert {
+    border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+    font-size: 14px; line-height: 1.7;
+  }
+  .alert-info { background: #0d2137; border-left: 4px solid #58a6ff; color: #a5d6ff; }
+  .alert-warn { background: #1f1700; border-left: 4px solid #e3b341; color: #e3b341; }
+  .alert-success { background: #0d2116; border-left: 4px solid #3fb950; color: #7ee787; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th {
+    background: #1f2937; color: #58a6ff; text-align: left;
+    padding: 10px 14px; font-weight: 600; border-bottom: 2px solid #30363d;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid #21262d; color: #cdd9e5; }
+  tr:hover td { background: #161b22; }
+
+  /* ── KANBAN BOARD VISUAL ─────────────────────────── */
+  .kanban-board {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+    margin: 20px 0;
+  }
+  .kanban-col {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 12px; min-height: 200px;
+  }
+  .kanban-col-header {
+    font-size: 13px; font-weight: 700; text-align: center;
+    padding: 6px; border-radius: 6px; margin-bottom: 10px;
+  }
+  .kanban-card-item {
+    background: #0d1117; border: 1px solid #30363d; border-radius: 8px;
+    padding: 10px 12px; margin-bottom: 8px; font-size: 12px; line-height: 1.5;
+  }
+  .kanban-card-item .tag {
+    display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    margin-top: 4px;
+  }
+  .wip-limit {
+    font-size: 11px; color: #8b949e; text-align: center; margin-bottom: 8px;
+  }
+
+  .pipeline {
+    display: flex; align-items: center; gap: 0; margin: 24px 0; flex-wrap: wrap;
+  }
+  .pipeline-step {
+    background: #161b22; border: 1px solid #30363d; border-radius: 10px;
+    padding: 14px 20px; text-align: center; font-size: 13px; min-width: 130px;
+  }
+  .pipeline-step strong { display: block; color: #f0883e; margin-bottom: 4px; font-size: 14px; }
+  .pipeline-arrow { font-size: 22px; color: #8b949e; padding: 0 6px; }
+
+  .math {
+    background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+    padding: 18px 24px; margin: 14px 0;
+    font-family: 'Cambria Math', 'Times New Roman', serif;
+    font-size: 17px; color: #e6edf3; text-align: center; line-height: 2;
+  }
+  .math .var { font-style: italic; color: #bc8cff; }
+  .math .op { color: #ff7b72; }
+  .math .fn-m { color: #79c0ff; }
+
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    #main { margin-left: 0; padding: 24px 20px; }
+    .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    .kanban-board { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <h2>Masterclass Kanban</h2>
+  <a href="#intro"><span class="icon">1</span> Que es Kanban</a>
+  <a href="#origenes"><span class="icon">2</span> Origenes (Toyota)</a>
+  <a href="#principios"><span class="icon">3</span> Principios y Practicas</a>
+  <a href="#tablero"><span class="icon">4</span> El Tablero Kanban</a>
+  <a href="#wip"><span class="icon">5</span> Limites WIP</a>
+  <a href="#flujo"><span class="icon">6</span> Gestion del Flujo</a>
+  <a href="#metricas"><span class="icon">7</span> Metricas Kanban</a>
+  <a href="#cadencias"><span class="icon">8</span> Cadencias (Reuniones)</a>
+  <a href="#clases"><span class="icon">9</span> Clases de Servicio</a>
+  <a href="#vs-scrum"><span class="icon">10</span> Kanban vs Scrum</a>
+  <a href="#antipatrones"><span class="icon">11</span> Anti-patrones</a>
+  <a href="#caso"><span class="icon">12</span> Caso Practico</a>
+  <a href="#resumen"><span class="icon">13</span> Resumen Final</a>
+</nav>
+
+<div id="main">
+
+<h1 class="page-title">Kanban</h1>
+<p class="page-subtitle">Masterclass completa: del sistema de produccion Toyota al desarrollo de software. Un metodo para gestionar trabajo con foco en el flujo continuo, la visualizacion y la mejora evolutiva.</p>
+
+<!-- ═══════════════ 1. QUE ES KANBAN ═══════════════ -->
+<section id="intro">
+  <div class="section-header">
+    <div class="section-icon icon-orange">1</div>
+    <h2 class="sec-title">Que es Kanban?</h2>
+  </div>
+
+  <p><strong>Kanban</strong> es un metodo para gestionar el flujo de trabajo. A diferencia de Scrum, no es un framework con roles y eventos prescritos — es un <strong>metodo evolutivo</strong> que se superpone sobre tu proceso actual y lo mejora gradualmente.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">En una frase</div>
+      <p>"<strong>Deja de empezar, empieza a terminar.</strong>"</p>
+      <p>Kanban se enfoca en completar trabajo en curso antes de empezar trabajo nuevo. El objetivo es un flujo predecible y continuo.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Kanban en numeros</div>
+      <ul>
+        <li>Originado en Toyota, 1940s-1950s</li>
+        <li>Adaptado a software por <strong>David J. Anderson</strong>, 2007</li>
+        <li>Sin iteraciones fijas (flujo continuo)</li>
+        <li>Sin roles prescritos</li>
+        <li>Se puede implementar sobre CUALQUIER proceso existente</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>La palabra "kanban"</strong> viene del japones: <strong>kan</strong> (visual) + <strong>ban</strong> (tarjeta/tablero). Literalmente: "tarjeta visual" o "senal visual". En Toyota, eran tarjetas fisicas que senalaban cuando reabastecer materiales.
+  </div>
+</section>
+
+<!-- ═══════════════ 2. ORIGENES ═══════════════ -->
+<section id="origenes">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">2</div>
+    <h2 class="sec-title">Origenes: Del Supermercado a Toyota</h2>
+  </div>
+
+  <p><strong>Taiichi Ohno</strong>, ingeniero de Toyota, visito supermercados americanos en los 1950s y observo algo brillante: los estantes se reabastecian solo cuando los clientes tomaban productos. No habia sobreproduccion. Esto lo inspiro a crear el <strong>Toyota Production System (TPS)</strong>.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Sistema Push (tradicional)</div>
+      <p>Se produce basandose en <strong>predicciones</strong>. La fabrica empuja producto hacia adelante sin importar si el siguiente paso lo necesita.</p>
+      <ul>
+        <li>Genera inventario acumulado</li>
+        <li>Desperdicio si la prediccion es mala</li>
+        <li>Cuellos de botella invisibles</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Sistema Pull (Kanban)</div>
+      <p>Se produce solo cuando el siguiente paso <strong>senala que necesita mas</strong>. El trabajo se "jala" cuando hay capacidad.</p>
+      <ul>
+        <li>Sin sobreproduccion</li>
+        <li>Inventario minimo (work in progress)</li>
+        <li>Cuellos de botella visibles</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>De manufactura a software</h3>
+  <p>En 2007, <strong>David J. Anderson</strong> aplico los principios de Kanban al desarrollo de software en Microsoft y Corbis. Su insight: el trabajo de conocimiento (software, diseno, marketing) sufre los mismos problemas que las fabricas — demasiado trabajo en progreso, cuellos de botella ocultos, entregas impredecibles.</p>
+
+  <div class="alert alert-success">
+    <strong>La diferencia clave:</strong> En manufactura, el "inventario" son piezas fisicas. En software, el "inventario" es <strong>trabajo en progreso (WIP)</strong>: features a medio hacer, PRs sin revisar, tickets en "In Progress" que nadie toca hace dias.
+  </div>
+</section>
+
+<!-- ═══════════════ 3. PRINCIPIOS ═══════════════ -->
+<section id="principios">
+  <div class="section-header">
+    <div class="section-icon icon-blue">3</div>
+    <h2 class="sec-title">Principios y Practicas Fundamentales</h2>
+  </div>
+
+  <h3>Los 4 Principios Fundacionales</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">1. Empieza con lo que haces ahora</div>
+      <p>Kanban no requiere una transformacion radical. Se aplica sobre tu proceso actual, respetando roles y responsabilidades existentes.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">2. Acuerda en buscar mejora evolutiva</div>
+      <p>Cambios pequenos, incrementales y continuos. No revoluciones. Esto reduce resistencia y riesgo.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">3. Respeta el proceso, roles y responsabilidades actuales</div>
+      <p>No elimines titulos ni reorganices el equipo al inicio. Kanban se superpone sobre lo existente.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">4. Fomenta actos de liderazgo a todos los niveles</div>
+      <p>Todos pueden y deben proponer mejoras. No se necesita ser "manager" para liderar un cambio.</p>
+    </div>
+  </div>
+
+  <h3>Las 6 Practicas Generales</h3>
+  <div class="card">
+    <table>
+      <tr><th>#</th><th>Practica</th><th>Descripcion</th></tr>
+      <tr><td><strong>1</strong></td><td>Visualizar el flujo de trabajo</td><td>Hacer visible TODO el trabajo en un tablero. Lo que no se ve, no se gestiona.</td></tr>
+      <tr><td><strong>2</strong></td><td>Limitar el Work In Progress (WIP)</td><td>Poner limites explicitos a cuantos items puede haber en cada etapa. LA practica mas importante.</td></tr>
+      <tr><td><strong>3</strong></td><td>Gestionar el flujo</td><td>Monitorear y optimizar el movimiento de items a traves del sistema. Buscar flujo suave y predecible.</td></tr>
+      <tr><td><strong>4</strong></td><td>Hacer las politicas explicitas</td><td>Reglas claras: criterios para mover items entre columnas, prioridades, DoD.</td></tr>
+      <tr><td><strong>5</strong></td><td>Implementar ciclos de feedback</td><td>Reuniones regulares (cadencias) para inspeccionar y adaptar.</td></tr>
+      <tr><td><strong>6</strong></td><td>Mejorar colaborativamente, evolucionar experimentalmente</td><td>Usar modelos y metodo cientifico para proponer y evaluar cambios.</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Muchos equipos dicen "hacemos Kanban" pero solo tienen un tablero.</strong> Sin limites WIP no es Kanban — es solo una lista de tareas bonita. Los limites WIP son lo que transforma un tablero visual en un sistema de gestion de flujo.
+  </div>
+</section>
+
+<!-- ═══════════════ 4. EL TABLERO ═══════════════ -->
+<section id="tablero">
+  <div class="section-header">
+    <div class="section-icon icon-green">4</div>
+    <h2 class="sec-title">El Tablero Kanban</h2>
+  </div>
+
+  <p>El tablero es la representacion visual del flujo de trabajo. Cada columna es una etapa del proceso; cada tarjeta es un item de trabajo.</p>
+
+  <h3>Tablero ejemplo: Equipo de desarrollo</h3>
+  <div class="kanban-board">
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="background: #0d2137; color: #58a6ff;">Backlog</div>
+      <div class="kanban-card-item">Redisenar login<br><span class="tag" style="background:#1f1200;color:#f0883e;">Feature</span></div>
+      <div class="kanban-card-item">Fix timeout API<br><span class="tag" style="background:#2d1117;color:#ff7b72;">Bug</span></div>
+      <div class="kanban-card-item">Dashboard metricas<br><span class="tag" style="background:#1f1200;color:#f0883e;">Feature</span></div>
+      <div class="kanban-card-item">Migrar a PostgreSQL<br><span class="tag" style="background:#130d23;color:#bc8cff;">Tech</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="background: #1f1200; color: #f0883e;">Analisis</div>
+      <div class="wip-limit">WIP: 2</div>
+      <div class="kanban-card-item">Notificaciones push<br><span class="tag" style="background:#1f1200;color:#f0883e;">Feature</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="background: #130d23; color: #bc8cff;">Desarrollo</div>
+      <div class="wip-limit">WIP: 3</div>
+      <div class="kanban-card-item">Exportar a CSV<br><span class="tag" style="background:#1f1200;color:#f0883e;">Feature</span></div>
+      <div class="kanban-card-item">Fix paginacion<br><span class="tag" style="background:#2d1117;color:#ff7b72;">Bug</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="background: #0d2116; color: #3fb950;">Review / QA</div>
+      <div class="wip-limit">WIP: 2</div>
+      <div class="kanban-card-item">Filtros avanzados<br><span class="tag" style="background:#1f1200;color:#f0883e;">Feature</span></div>
+    </div>
+    <div class="kanban-col">
+      <div class="kanban-col-header" style="background: #0d2116; color: #7ee787;">Done</div>
+      <div class="kanban-card-item" style="opacity:0.6;">Onboarding flow<br><span class="tag" style="background:#0d2116;color:#3fb950;">Done</span></div>
+      <div class="kanban-card-item" style="opacity:0.6;">Fix memory leak<br><span class="tag" style="background:#0d2116;color:#3fb950;">Done</span></div>
+    </div>
+  </div>
+
+  <h3>Anatomia de una tarjeta Kanban</h3>
+  <div class="card">
+    <div class="grid-2">
+      <div>
+        <p>Cada tarjeta debe contener suficiente informacion para entenderla de un vistazo:</p>
+        <ul>
+          <li><strong>Titulo:</strong> descripcion breve del item</li>
+          <li><strong>Tipo:</strong> feature, bug, tech debt, etc.</li>
+          <li><strong>Responsable:</strong> quien lo esta trabajando</li>
+          <li><strong>Fecha de entrada:</strong> cuando entro al sistema</li>
+          <li><strong>Clase de servicio:</strong> urgencia/prioridad</li>
+          <li><strong>Bloqueadores:</strong> si esta bloqueado, por que</li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>Columnas con sub-columnas:</strong></p>
+        <p>Es comun dividir una columna en <code>Doing</code> y <code>Done</code>:</p>
+        <table>
+          <tr><th colspan="2">Desarrollo (WIP: 3)</th></tr>
+          <tr><td><strong>Doing</strong></td><td><strong>Done</strong></td></tr>
+          <tr><td>Items en los que se esta trabajando activamente</td><td>Items terminados esperando a que la siguiente columna los "jale"</td></tr>
+        </table>
+        <p>Esto hace visible el <strong>handoff</strong> entre etapas y las esperas.</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>Politicas explicitas (ejemplos)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Criterio de entrada a "Desarrollo"</div>
+      <ul>
+        <li>Criterios de aceptacion definidos</li>
+        <li>Diseno aprobado (si aplica)</li>
+        <li>Dependencias identificadas</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Criterio de entrada a "Done"</div>
+      <ul>
+        <li>Code review aprobado</li>
+        <li>Tests pasando</li>
+        <li>Desplegado en staging</li>
+        <li>QA validado</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 5. LIMITES WIP ═══════════════ -->
+<section id="wip">
+  <div class="section-header">
+    <div class="section-icon icon-red">5</div>
+    <h2 class="sec-title">Limites WIP: El Corazon de Kanban</h2>
+  </div>
+
+  <p>El <strong>Work In Progress (WIP) limit</strong> es el numero maximo de items que pueden estar en una columna (o en todo el sistema) simultaneamente. Es la practica que distingue a Kanban de "un tablero bonito".</p>
+
+  <h3>Por que limitar el WIP?</h3>
+
+  <div class="card">
+    <div class="card-title">La analogia de la autopista</div>
+    <p>Una autopista tiene capacidad maxima. Si entran mas autos de los que puede manejar, el trafico se congestion y <strong>TODOS van mas lento</strong>. Si controlas la entrada (limites WIP), el trafico fluye.</p>
+    <p>Lo mismo pasa con el trabajo: mas items en progreso = mas cambio de contexto = mas lentitud = menos entregas.</p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="color: #ff7b72;">Sin limites WIP</div>
+      <ul>
+        <li>10 tareas en progreso, ninguna se termina</li>
+        <li>Cambio de contexto constante</li>
+        <li>Tiempo de entrega impredecible</li>
+        <li>Cuellos de botella ocultos</li>
+        <li>Estres y sensacion de "estar ocupado sin avanzar"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color: #3fb950;">Con limites WIP</div>
+      <ul>
+        <li>3 tareas en progreso, se terminan rapido</li>
+        <li>Foco en completar antes de empezar</li>
+        <li>Tiempo de entrega predecible</li>
+        <li>Cuellos de botella visibles inmediatamente</li>
+        <li>El equipo se ayuda mutuamente para desbloquear</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Ley de Little: La matematica detras</h3>
+  <div class="math">
+    <span class="fn-m">Lead Time</span> <span class="op">=</span> <span class="var">WIP</span> <span class="op">/</span> <span class="var">Throughput</span>
+  </div>
+  <p>Si el throughput (items completados por semana) es constante, <strong>reducir WIP reduce directamente el lead time</strong>. Es matematica, no opinion.</p>
+  <div class="card">
+    <table>
+      <tr><th>Escenario</th><th>WIP</th><th>Throughput</th><th>Lead Time</th></tr>
+      <tr><td>Sin limites</td><td>20 items</td><td>5/semana</td><td><strong>4 semanas</strong></td></tr>
+      <tr><td>Con limites</td><td>10 items</td><td>5/semana</td><td><strong>2 semanas</strong></td></tr>
+      <tr><td>Limites estrictos</td><td>5 items</td><td>5/semana</td><td><strong>1 semana</strong></td></tr>
+    </table>
+    <p style="margin-top: 10px;">Mismo throughput, pero los items se entregan <strong>mucho antes</strong> porque no esperan en cola.</p>
+  </div>
+
+  <h3>Como definir los limites WIP?</h3>
+  <ol>
+    <li><strong>Regla rapida:</strong> Numero de personas en esa etapa + 1 (o - 1). Ej: 3 developers &rarr; WIP = 3-4 en "Desarrollo".</li>
+    <li><strong>Empezar alto e ir bajando:</strong> Pon un limite que sea ligeramente menor que tu WIP actual. Ajusta semana a semana.</li>
+    <li><strong>El limite perfecto duele un poco:</strong> Si nunca se alcanza, es muy alto. Si bloquea constantemente, es muy bajo.</li>
+  </ol>
+
+  <div class="alert alert-warn">
+    <strong>Cuando se alcanza el WIP limit, NADIE empieza trabajo nuevo en esa columna.</strong> En su lugar, ayudan a desbloquear items existentes, hacen pair programming, revisan PRs, o ayudan en columnas con cuellos de botella. Esto es el "pull system" en accion.
+  </div>
+</section>
+
+<!-- ═══════════════ 6. GESTION DEL FLUJO ═══════════════ -->
+<section id="flujo">
+  <div class="section-header">
+    <div class="section-icon icon-purple">6</div>
+    <h2 class="sec-title">Gestion del Flujo</h2>
+  </div>
+
+  <p>El objetivo de Kanban es lograr un <strong>flujo suave, predecible y rapido</strong>. Para eso, necesitas entender y gestionar como se mueven los items.</p>
+
+  <h3>Estados de un item</h3>
+  <div class="pipeline">
+    <div class="pipeline-step"><strong>En espera</strong>En cola, sin trabajar</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>En progreso</strong>Alguien trabaja activamente</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>Bloqueado</strong>Depende de algo externo</div>
+    <span class="pipeline-arrow">&rarr;</span>
+    <div class="pipeline-step"><strong>Completado</strong>Cumple DoD</div>
+  </div>
+
+  <h3>Cuellos de botella</h3>
+  <p>Un cuello de botella es una etapa que acumula items porque su capacidad es menor que la etapa anterior. Se identifica visualmente cuando una columna esta siempre llena.</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Sintomas</div>
+      <ul>
+        <li>Columna "Review" siempre llena</li>
+        <li>Items esperando dias sin moverse</li>
+        <li>Lead time creciente</li>
+        <li>Desarrollo va rapido pero nada se entrega</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Soluciones</div>
+      <ul>
+        <li>Agregar capacidad al cuello de botella</li>
+        <li>Reducir WIP en etapas anteriores (no alimentar el cuello)</li>
+        <li>Automatizar (CI/CD, tests automaticos)</li>
+        <li>Que developers hagan reviews antes de empezar items nuevos</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Bloqueadores</h3>
+  <p>Los items bloqueados deben ser <strong>visualmente distintos</strong> en el tablero (tarjeta roja, bandera, sticker). Los bloqueadores son la prioridad #1 del equipo — un item bloqueado es WIP que no avanza pero ocupa capacidad.</p>
+
+  <div class="alert alert-info">
+    <strong>Tip:</strong> Registra el motivo y la duracion de cada bloqueo. Con el tiempo, patrones emergen: "el 60% de bloqueos son por esperar aprobacion de stakeholders" &rarr; accion concreta de mejora.
+  </div>
+</section>
+
+<!-- ═══════════════ 7. METRICAS ═══════════════ -->
+<section id="metricas">
+  <div class="section-header">
+    <div class="section-icon icon-cyan">7</div>
+    <h2 class="sec-title">Metricas Kanban</h2>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Lead Time</div>
+      <p>Tiempo desde que un item <strong>entra al sistema</strong> (backlog/committed) hasta que esta <strong>terminado</strong>.</p>
+      <div class="math" style="font-size: 15px;">
+        <span class="fn-m">Lead Time</span> = Fecha Done - Fecha Entrada
+      </div>
+      <p>Incluye tiempo en cola + tiempo de trabajo + tiempo bloqueado. Es lo que el <strong>cliente</strong> percibe.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Cycle Time</div>
+      <p>Tiempo desde que alguien <strong>empieza a trabajar</strong> en un item hasta que esta <strong>terminado</strong>.</p>
+      <div class="math" style="font-size: 15px;">
+        <span class="fn-m">Cycle Time</span> = Fecha Done - Fecha Inicio Trabajo
+      </div>
+      <p>Excluye tiempo en cola. Es lo que el <strong>equipo</strong> controla directamente.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Throughput</div>
+      <p>Cantidad de items completados por unidad de tiempo (semana, mes).</p>
+      <p>Ej: "Completamos 12 items esta semana" = throughput de 12/semana.</p>
+      <p>Es una medida de capacidad real del equipo.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">WIP (Work In Progress)</div>
+      <p>Cantidad de items en progreso en un momento dado. Idealmente estable y dentro de los limites.</p>
+      <p>WIP alto + throughput constante = lead times largos (Ley de Little).</p>
+    </div>
+  </div>
+
+  <h3>Graficas clave</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Cumulative Flow Diagram (CFD)</div>
+      <p>La grafica MAS importante en Kanban. Muestra el numero de items en cada estado a lo largo del tiempo.</p>
+      <ul>
+        <li>El ancho vertical de cada banda = WIP en esa etapa</li>
+        <li>El ancho horizontal entre bandas = Lead Time aproximado</li>
+        <li>Bandas que se ensanchan = cuello de botella</li>
+        <li>Bandas paralelas y uniformes = flujo saludable</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Cycle Time Scatter Plot</div>
+      <p>Cada punto es un item completado. Eje X = fecha de finalizacion. Eje Y = cycle time.</p>
+      <ul>
+        <li>Percentil 50: "la mitad de items se completan en X dias"</li>
+        <li>Percentil 85: "el 85% se completa en X dias" &rarr; usa este para SLAs</li>
+        <li>Puntos outliers muy arriba = items problematicos</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>Forecasting con Monte Carlo:</strong> En vez de estimar con story points, puedes usar datos historicos de throughput para simular miles de escenarios futuros. "Hay un 85% de probabilidad de completar estas 20 historias en 4 semanas." Esto es mas preciso que cualquier estimacion manual.
+  </div>
+</section>
+
+<!-- ═══════════════ 8. CADENCIAS ═══════════════ -->
+<section id="cadencias">
+  <div class="section-header">
+    <div class="section-icon icon-yellow">8</div>
+    <h2 class="sec-title">Cadencias (Reuniones)</h2>
+  </div>
+
+  <p>Kanban no prescribe eventos obligatorios como Scrum, pero recomienda <strong>7 cadencias</strong> agrupadas en 3 niveles:</p>
+
+  <h3>Nivel equipo (Team-Level)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Kanban Meeting (diaria)</div>
+      <p>Similar al Daily Scrum pero enfocada en el <strong>tablero</strong>, no en las personas.</p>
+      <ul>
+        <li>Se recorre el tablero de <strong>derecha a izquierda</strong> (prioridad a lo casi terminado)</li>
+        <li>Foco: items bloqueados, items que no se mueven, WIP limits</li>
+        <li>15 minutos o menos</li>
+        <li>"Que necesita este item para avanzar?" en vez de "que hiciste ayer?"</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Replenishment Meeting (semanal/bisemanal)</div>
+      <p>Se decide <strong>que items nuevos entran</strong> al sistema. Equivalente a llenar la columna "Ready/Committed".</p>
+      <ul>
+        <li>PO o stakeholders priorizan</li>
+        <li>Se considera capacidad disponible (WIP limits)</li>
+        <li>Se puede usar "commitment point": items pasan de "opciones" a "comprometidos"</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Nivel servicio (Service Delivery)</h3>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Delivery Planning</div>
+      <p>Decidir que esta listo para entregarse a produccion/cliente.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Service Delivery Review</div>
+      <p>Revisar metricas de flujo (lead time, throughput, CFD) y la satisfaccion del cliente/stakeholder.</p>
+    </div>
+  </div>
+
+  <h3>Nivel estrategico</h3>
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-title">Operations Review</div>
+      <p>Revisar el rendimiento de multiples servicios/equipos. Mensual.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Risk Review</div>
+      <p>Evaluar riesgos: items bloqueados mucho tiempo, dependencias, deuda tecnica.</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Strategy Review</div>
+      <p>Alineacion estrategica. Trimestral.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>No necesitas implementar las 7 cadencias el dia 1.</strong> Empieza con la Kanban Meeting diaria y la Replenishment Meeting. Agrega las demas conforme el equipo madure.
+  </div>
+</section>
+
+<!-- ═══════════════ 9. CLASES DE SERVICIO ═══════════════ -->
+<section id="clases">
+  <div class="section-header">
+    <div class="section-icon icon-purple">9</div>
+    <h2 class="sec-title">Clases de Servicio</h2>
+  </div>
+
+  <p>No todos los items tienen la misma urgencia. Las <strong>clases de servicio</strong> definen politicas de tratamiento segun el <strong>costo de demora</strong>:</p>
+
+  <div class="grid-4">
+    <div class="card" style="border-top: 3px solid #ff7b72;">
+      <div class="card-title" style="color: #ff7b72;">Expedite</div>
+      <p><strong>Emergencia.</strong> Ignora WIP limits. Solo 1 a la vez en el sistema. Ej: caida de produccion, vulnerabilidad critica.</p>
+      <p><span class="badge badge-red">Costo de demora: catastrofico</span></p>
+    </div>
+    <div class="card" style="border-top: 3px solid #f0883e;">
+      <div class="card-title" style="color: #f0883e;">Fixed Date</div>
+      <p><strong>Tiene fecha limite.</strong> Se planifica hacia atras. Ej: compliance regulatorio, lanzamiento coordinado.</p>
+      <p><span class="badge badge-orange">Costo: escalonado en fecha</span></p>
+    </div>
+    <div class="card" style="border-top: 3px solid #58a6ff;">
+      <div class="card-title" style="color: #58a6ff;">Standard</div>
+      <p><strong>La mayoria del trabajo.</strong> Se procesa en orden FIFO. Respeta WIP limits normales.</p>
+      <p><span class="badge badge-blue">Costo: lineal con el tiempo</span></p>
+    </div>
+    <div class="card" style="border-top: 3px solid #8b949e;">
+      <div class="card-title" style="color: #8b949e;">Intangible</div>
+      <p><strong>Sin urgencia inmediata.</strong> Deuda tecnica, mejoras internas. Se trabaja cuando hay capacidad sobrante.</p>
+      <p><span class="badge badge-purple">Costo: invisible hasta que explota</span></p>
+    </div>
+  </div>
+
+  <div class="alert alert-warn">
+    <strong>Si todo es "urgente", nada es urgente.</strong> Limita los expedite a maximo 1 item simultaneo. Si tienes expedites constantes, el problema real es la priorizacion o la calidad del producto.
+  </div>
+</section>
+
+<!-- ═══════════════ 10. KANBAN VS SCRUM ═══════════════ -->
+<section id="vs-scrum">
+  <div class="section-header">
+    <div class="section-icon icon-orange">10</div>
+    <h2 class="sec-title">Kanban vs Scrum</h2>
+  </div>
+
+  <div class="card">
+    <table>
+      <tr><th>Aspecto</th><th>Scrum</th><th>Kanban</th></tr>
+      <tr><td><strong>Cadencia</strong></td><td>Sprints fijos (1-4 semanas)</td><td>Flujo continuo (sin iteraciones)</td></tr>
+      <tr><td><strong>Roles</strong></td><td>PO, SM, Developers (obligatorios)</td><td>Ningun rol prescrito</td></tr>
+      <tr><td><strong>Planificacion</strong></td><td>Sprint Planning al inicio de cada Sprint</td><td>Replenishment continuo o periodico</td></tr>
+      <tr><td><strong>Cambios</strong></td><td>No se agregan items durante el Sprint</td><td>Items pueden entrar en cualquier momento (si hay capacidad)</td></tr>
+      <tr><td><strong>Estimacion</strong></td><td>Story points / velocity</td><td>Opcional. Forecasting basado en datos historicos</td></tr>
+      <tr><td><strong>Metricas</strong></td><td>Velocity, burndown</td><td>Lead time, cycle time, throughput, CFD</td></tr>
+      <tr><td><strong>Control de WIP</strong></td><td>Implicito (capacity del Sprint)</td><td>Explicito (WIP limits por columna)</td></tr>
+      <tr><td><strong>Entrega</strong></td><td>Al final del Sprint (incremento)</td><td>Continua (cuando esta listo)</td></tr>
+      <tr><td><strong>Cambio de proceso</strong></td><td>Requiere adoptar framework completo</td><td>Evolutivo, empieza con lo que tienes</td></tr>
+      <tr><td><strong>Mejor para</strong></td><td>Desarrollo de producto con equipo dedicado</td><td>Soporte, ops, equipos con trabajo variable</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-success">
+    <strong>No son mutuamente excluyentes.</strong> Muchos equipos exitosos combinan elementos de ambos (esto se llama <strong>Scrumban</strong>, que veras en la siguiente masterclass). Scrum da estructura; Kanban da visibilidad del flujo.
+  </div>
+</section>
+
+<!-- ═══════════════ 11. ANTI-PATRONES ═══════════════ -->
+<section id="antipatrones">
+  <div class="section-header">
+    <div class="section-icon icon-red">11</div>
+    <h2 class="sec-title">Anti-patrones Comunes</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Tablero sin WIP limits</div>
+    <p>"Tenemos un tablero Kanban" pero sin limites. Eso es una lista de tareas, no Kanban. Sin WIP limits no hay sistema pull, no hay presion para terminar antes de empezar, no hay visibilidad de cuellos de botella.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Ignorar los limites WIP</div>
+    <p>"El limite dice 3 pero tenemos 7 items... bueno, es una excepcion." Si siempre haces excepciones, no tienes limites. Los limites deben ser respetados; si constantemente se exceden, sube el limite formalmente y busca mejorar despues.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">No medir nada</div>
+    <p>Sin metricas, no puedes mejorar. "Mejorar" sin datos es adivinar. Como minimo, mide lead time y throughput.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Tablero que no refleja la realidad</div>
+    <p>Items que llevan 3 semanas en "In Progress" pero nadie los toca. El tablero miente. Si el item no se esta trabajando, muevelo a "On Hold" o de vuelta al backlog.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">Priorizar todo como urgente</div>
+    <p>Si todo es expedite, el sistema colapsa. Las clases de servicio pierden sentido. Resultado: nada se entrega a tiempo.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="color: #ff7b72;">No hacer la Kanban Meeting</div>
+    <p>El tablero existe pero nadie lo mira diariamente. Sin inspeccion, los bloqueos pasan desapercibidos y los items se pudren en progreso.</p>
+  </div>
+</section>
+
+<!-- ═══════════════ 12. CASO PRACTICO ═══════════════ -->
+<section id="caso">
+  <div class="section-header">
+    <div class="section-icon icon-green">12</div>
+    <h2 class="sec-title">Caso Practico: Equipo de Soporte</h2>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Contexto</div>
+    <p>Equipo de soporte/mantenimiento de una plataforma SaaS. 4 personas. Trabajo altamente variable: bugs, solicitudes de clientes, mejoras menores, tareas de infraestructura. No pueden planificar en Sprints porque las prioridades cambian diariamente.</p>
+  </div>
+
+  <h3>Tablero disenado</h3>
+  <table>
+    <tr>
+      <th>Backlog</th>
+      <th>Triaje (WIP: 3)</th>
+      <th>En Progreso (WIP: 4)</th>
+      <th>En Review (WIP: 2)</th>
+      <th>Deploy (WIP: 2)</th>
+      <th>Done</th>
+    </tr>
+    <tr>
+      <td>Todos los tickets entrantes</td>
+      <td>Clasificar, reproducir, asignar clase de servicio</td>
+      <td>Desarrollo de la solucion</td>
+      <td>Code review + QA</td>
+      <td>Esperando deploy o desplegando</td>
+      <td>En produccion</td>
+    </tr>
+  </table>
+
+  <h3>Clases de servicio aplicadas</h3>
+  <div class="grid-4">
+    <div class="card" style="border-top: 3px solid #ff7b72;"><strong style="color:#ff7b72;">Expedite</strong><br>Produccion caida. WIP limit: 1 global. Se resuelve antes que todo.</div>
+    <div class="card" style="border-top: 3px solid #f0883e;"><strong style="color:#f0883e;">Fixed Date</strong><br>Requerimiento de cliente con SLA. Se prioriza por fecha.</div>
+    <div class="card" style="border-top: 3px solid #58a6ff;"><strong style="color:#58a6ff;">Standard</strong><br>Bugs y mejoras normales. FIFO.</div>
+    <div class="card" style="border-top: 3px solid #8b949e;"><strong style="color:#8b949e;">Intangible</strong><br>Refactors, documentacion. Se hacen cuando hay holgura.</div>
+  </div>
+
+  <h3>Resultados despues de 3 meses</h3>
+  <div class="grid-3">
+    <div class="card"><div class="card-title" style="color: #3fb950;">Lead Time</div><p>De 12 dias promedio a <strong>5 dias</strong>. Reduccion del 58%.</p></div>
+    <div class="card"><div class="card-title" style="color: #3fb950;">Throughput</div><p>De 8 items/semana a <strong>14 items/semana</strong>. Sin agregar personas.</p></div>
+    <div class="card"><div class="card-title" style="color: #3fb950;">Predecibilidad</div><p>El 85% de items se entrega en <strong>7 dias o menos</strong>. Antes era impredecible.</p></div>
+  </div>
+</section>
+
+<!-- ═══════════════ 13. RESUMEN ═══════════════ -->
+<section id="resumen">
+  <div class="section-header">
+    <div class="section-icon icon-orange">13</div>
+    <h2 class="sec-title">Resumen Final</h2>
+  </div>
+
+  <div class="card" style="border-color: #f0883e;">
+    <div class="card-title" style="font-size: 17px;">Kanban en una pagina</div>
+    <table>
+      <tr><th>Categoria</th><th>Elementos</th></tr>
+      <tr><td><strong>Principios</strong></td><td>Empieza con lo actual, mejora evolutiva, respeta roles existentes, liderazgo distribuido</td></tr>
+      <tr><td><strong>Practicas</strong></td><td>Visualizar, limitar WIP, gestionar flujo, politicas explicitas, feedback loops, mejorar colaborativamente</td></tr>
+      <tr><td><strong>Metricas</strong></td><td>Lead Time, Cycle Time, Throughput, WIP, CFD</td></tr>
+      <tr><td><strong>Clases de servicio</strong></td><td>Expedite, Fixed Date, Standard, Intangible</td></tr>
+      <tr><td><strong>Cadencias</strong></td><td>Kanban Meeting, Replenishment, Delivery Planning, Service Review, Ops Review, Risk Review, Strategy Review</td></tr>
+    </table>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>Recuerda el mantra:</strong> "Deja de empezar, empieza a terminar." Si solo aplicas UNA cosa de esta masterclass, que sean los <strong>limites WIP</strong>. Todo lo demas es optimizacion sobre esa base.
+  </div>
+</section>
+
+</div>
+
+<script>
+  const links = document.querySelectorAll('#sidebar a');
+  const sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+</script>
+
+</body>
+</html>
